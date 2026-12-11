@@ -1,0 +1,8 @@
+# Never bake the API key into the image: set GEMINI_API_KEY as a Space secret.
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/

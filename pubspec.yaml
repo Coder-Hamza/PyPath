@@ -1,0 +1,53 @@
+name: pypath
+description: "PyPath — Zero to AI Engineer. Learn Python step by step and grow into an AI/LLM engineer: 74 lessons in 10 phases, quizzes, XP and levels, daily challenges, spaced-repetition revision, certificates, a glossary, a code-snippet library and a Gemini-powered AI tutor. Works offline."
+publish_to: 'none'
+
+version: 2.0.0+4
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Local storage for progress, unlocked phases and quiz scores
+  shared_preferences: ^2.5.3
+  # Poppins (UI) and JetBrains Mono (code blocks)
+  google_fonts: ^6.3.0
+  # Entrance animations
+  animate_do: ^4.2.0
+  # State management
+  provider: ^6.1.5
+
+  cupertino_icons: ^1.0.8
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+
+  # AI tutor: HTTP calls to the PyPath backend (pypath_backend/)
+  http: ^1.2.0
+  # Code playground: syntax highlighting, open in browser, share
+  flutter_highlight: ^0.7.0
+  url_launcher: ^6.3.0
+  share_plus: ^12.0.2
+  # Weekly study chart
+  fl_chart: ^0.69.0
+  # Loading skeletons
+  shimmer: ^3.0.0
+  connectivity_plus: ^7.3.2
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # App icon, also used as the in-app logo (splash, home, onboarding)
+    - assets/icon/app_icon.png
+    # Bundled Poppins + JetBrains Mono so text renders the same offline
+    # (google_fonts uses these files instead of downloading them).
+    - google_fonts/

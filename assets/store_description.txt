@@ -1,0 +1,52 @@
+PyPath — Learn Python. Build AI. Get Hired.
+
+SHORT DESCRIPTION (80 characters)
+Learn Python step by step, from zero to AI engineer — offline-friendly and fun.
+
+FULL DESCRIPTION
+PyPath is your structured path from writing your first line of Python to building real AI applications. No more jumping between random tutorials: follow one clear roadmap, one bite-sized lesson at a time.
+
+🗺️ ONE CLEAR ROADMAP — 74 LESSONS, 10 PHASES
+• 🟢 Beginner: Python foundations and intermediate Python
+• 🟡 Intermediate: SQL & databases, data science, OpenAI and LLM APIs
+• 🔴 Advanced: LangChain, RAG, AI agents, cloud deployment and getting job-ready
+Every lesson explains the concept simply, gives a real-world analogy, shows runnable code examples, warns you about common mistakes and ends with a quick summary.
+
+🧠 QUIZZES THAT MAKE IT STICK
+• Short quizzes after every lesson, with explanations for each answer
+• Optional 30-second timer and a Challenge Mode for extra difficulty
+• Review your wrong answers, see your time and compare with your last attempt
+• Pass to unlock the next phase
+
+🎮 STAY MOTIVATED
+• Earn XP and level up from 🐣 Hatchling to 🚀 AI Engineer
+• A new Daily Challenge every day: quiz, code reading, concept recall or bug fix
+• Study streaks, a weekly chart and a daily goal
+• Earn a certificate for every completed phase and share it
+• Share your progress card with friends
+
+📚 REMEMBER WHAT YOU LEARN
+• Smart spaced-repetition revision: topics come back after 1, 3, 7 and 14 days
+• Mark difficult lessons for your review list
+• Notes for every topic and bookmarks
+• A glossary of 54 Python and AI terms with examples
+• My Snippets: save code from lessons or write your own, with tags and search
+
+🤖 YOUR PERSONAL AI TUTOR
+Ask questions about any topic and get friendly explanations from an AI tutor powered by Google Gemini — no sign-up or API key needed.
+
+📶 WORKS OFFLINE
+Lessons, quizzes, notes, the glossary and your progress all work without internet. Your progress is backed up automatically on your device.
+
+✨ MADE FOR YOU
+• A visual roadmap that shows exactly where you are
+• Tip of the day for your current phase
+• Three dark themes and adjustable text size
+• Your data stays on your device
+
+Whether you are a complete beginner, a student, a freelancer or a developer moving into AI, PyPath gives you a clear path from zero to AI engineer.
+
+Made with ❤️ in Pakistan 🇵🇰
+
+KEYWORDS
+python, learn python, coding, programming, AI, machine learning, LLM, RAG, LangChain, data science, SQL, quiz, offline learning
