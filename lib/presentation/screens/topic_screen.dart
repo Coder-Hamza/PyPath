@@ -17,6 +17,7 @@ import 'code_playground_screen.dart';
 import 'note_editor_screen.dart';
 import 'quiz_screen.dart';
 import 'snippets_screen.dart';
+import '../widgets/glass.dart';
 
 /// A full lesson: concept → analogy → why → examples → mistakes → summary,
 /// followed by the quiz button.
@@ -39,7 +40,8 @@ class TopicScreen extends StatefulWidget {
       PageRouteBuilder(
         settings: const RouteSettings(name: routeName),
         transitionDuration: const Duration(milliseconds: 380),
-        pageBuilder: (_, _, _) => TopicScreen(topicId: topicId),
+        pageBuilder: (_, _, _) =>
+            GlassBackground(child: TopicScreen(topicId: topicId)),
         transitionsBuilder: (_, a, _, child) => SlideTransition(
           position: Tween(
             begin: Offset(forward ? 1 : -1, 0),
@@ -161,7 +163,7 @@ class _TopicScreenState extends State<TopicScreen>
           duration: const Duration(seconds: 2),
           content: Text(
             marked
-                ? 'Added to your review list 🚩 (Home ⋮ → Review list)'
+                ? 'Added to your review list (Home ⋮ → Review list)'
                 : 'Removed from your review list.',
           ),
         ),
@@ -323,17 +325,20 @@ class _TopicScreenState extends State<TopicScreen>
                       ),
                       DifficultyBadge(difficulty: topic.difficulty),
                       _Chip(
-                        label: '📖 ~${TopicScreen.readMinutes(topic)} min read',
+                        icon: Icons.menu_book_rounded,
+                        label: '~${TopicScreen.readMinutes(topic)} min read',
                         color: AppTheme.textSecondary,
                       ),
                       if (difficult)
                         const _Chip(
-                          label: '🚩 Review list',
+                          icon: Icons.flag_rounded,
+                          label: 'Review list',
                           color: AppTheme.error,
                         ),
                       if (topic.isCompleted)
                         const _Chip(
-                          label: 'Completed ✓',
+                          icon: Icons.check_circle_rounded,
+                          label: 'Completed',
                           color: AppTheme.success,
                         ),
                       if (bestScore != null)
@@ -1111,7 +1116,8 @@ class _JumpChip extends StatelessWidget {
 class _Chip extends StatelessWidget {
   final String label;
   final Color color;
-  const _Chip({required this.label, required this.color});
+  final IconData? icon;
+  const _Chip({required this.label, required this.color, this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -1122,10 +1128,19 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }

@@ -78,7 +78,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Your Profile'), findsOneWidget);
     expect(find.text('Current Python level?'), findsOneWidget);
-    expect(find.text("Let's Start! 🚀"), findsOneWidget);
+    expect(find.text("Let's Start!"), findsOneWidget);
 
     // Can't finish before choosing a goal.
     await tester.tap(find.byKey(const ValueKey('onboarding-next')));

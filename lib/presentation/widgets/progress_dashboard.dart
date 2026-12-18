@@ -97,7 +97,7 @@ class ProgressDashboard extends StatelessWidget {
                   icon: Icons.local_fire_department_rounded,
                   color: streak > 0 ? AppTheme.warning : AppTheme.textMuted,
                   value: '$streak ${streak == 1 ? 'day' : 'days'}',
-                  label: p.studiedToday ? 'Streak ✓ today' : 'Streak',
+                  label: p.studiedToday ? 'Streak safe today' : 'Streak',
                 ),
               ),
               const SizedBox(width: 10),

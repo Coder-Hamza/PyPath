@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 /// Gamification levels, from 🐣 Hatchling (0 XP) to 🚀 AI Engineer (5001+).
 enum XpLevel {
   hatchling('Hatchling', '🐣', 0),
@@ -15,7 +17,30 @@ enum XpLevel {
   final int minXp;
   const XpLevel(this.title, this.emoji, this.minXp);
 
+  /// Plain-text label for shares (UI shows [icon] + [title] instead).
   String get label => '$emoji $title';
+
+  /// Badge icon shown in the UI.
+  IconData get icon => switch (this) {
+    XpLevel.hatchling => Icons.egg_rounded,
+    XpLevel.snakeCharmer => Icons.gesture_rounded,
+    XpLevel.codeApprentice => Icons.terminal_rounded,
+    XpLevel.pythonWarrior => Icons.bolt_rounded,
+    XpLevel.aiExplorer => Icons.explore_rounded,
+    XpLevel.mlNinja => Icons.psychology_rounded,
+    XpLevel.aiEngineer => Icons.rocket_launch_rounded,
+  };
+
+  /// Badge colour, warming up as the learner levels up.
+  Color get color => switch (this) {
+    XpLevel.hatchling => const Color(0xFF7FDBFF),
+    XpLevel.snakeCharmer => const Color(0xFF00E676),
+    XpLevel.codeApprentice => const Color(0xFF00D4FF),
+    XpLevel.pythonWarrior => const Color(0xFFFFC857),
+    XpLevel.aiExplorer => const Color(0xFF7C4DFF),
+    XpLevel.mlNinja => const Color(0xFFFF6FB5),
+    XpLevel.aiEngineer => const Color(0xFFFF7A1A),
+  };
 
   /// Level 1–7.
   int get number => index + 1;

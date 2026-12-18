@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import 'glossary_term.dart';
 
 /// The four kinds of daily challenge.
@@ -11,6 +13,20 @@ enum ChallengeType {
   final String emoji;
   final String description;
   const ChallengeType(this.label, this.emoji, this.description);
+
+  IconData get icon => switch (this) {
+    ChallengeType.quiz => Icons.quiz_rounded,
+    ChallengeType.codeReading => Icons.code_rounded,
+    ChallengeType.conceptRecall => Icons.lightbulb_rounded,
+    ChallengeType.bugFix => Icons.bug_report_rounded,
+  };
+
+  Color get color => switch (this) {
+    ChallengeType.quiz => const Color(0xFFB388FF),
+    ChallengeType.codeReading => const Color(0xFF00D4FF),
+    ChallengeType.conceptRecall => const Color(0xFFFFC857),
+    ChallengeType.bugFix => const Color(0xFFFF5370),
+  };
 
   static ChallengeType? fromName(String? name) {
     for (final t in values) {
@@ -71,7 +87,7 @@ class DailyChallenge {
     this.term,
   });
 
-  String get title => '${type.emoji} ${type.label}';
+  String get title => type.label;
 }
 
 /// A finished daily challenge (stored for the history).

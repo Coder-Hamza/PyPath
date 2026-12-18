@@ -2,9 +2,9 @@ import 'package:flutter/painting.dart';
 
 /// The app's colour themes (Settings → Theme).
 enum AppThemeVariant {
-  dark('Dark', 'The classic PyPath navy'),
-  amoled('AMOLED Black', 'Pure black, saves battery on OLED'),
-  darkBlue('Dark Blue', 'Deep ocean blue');
+  dark('Midnight Glass', 'Graphite glass with Python-blue light'),
+  amoled('AMOLED Black', 'Pure black glass, saves battery on OLED'),
+  darkBlue('Ocean Glass', 'Deep sea blue with teal light');
 
   final String label;
   final String description;
@@ -17,43 +17,88 @@ enum AppThemeVariant {
 }
 
 /// Background-type colours that change with the theme variant.
+///
+/// PyPath "glass" design: every screen sits on a two-tone gradient with a
+/// faint terminal dot grid and three soft light orbs ([orbA], [orbB],
+/// [orbC]); cards are translucent frosted glass ([card] / [cardBorder]) so
+/// that light shows through. [surface] stays opaque for dialogs, sheets and
+/// menus, which float above the glass.
 class AppPalette {
+  /// Top of the screen gradient (also the system navigation bar colour).
   final Color background;
+
+  /// Bottom of the screen gradient.
+  final Color backgroundBottom;
   final Color surface;
+
+  /// Translucent glass fill.
   final Color card;
+
+  /// Glass edge highlight.
   final Color cardBorder;
   final Color codeBackground;
 
+  /// Dot-grid colour.
+  final Color grid;
+
+  /// Light orbs: top right, bottom left, centre.
+  final Color orbA;
+  final Color orbB;
+  final Color orbC;
+
   const AppPalette({
     required this.background,
+    required this.backgroundBottom,
     required this.surface,
     required this.card,
     required this.cardBorder,
     required this.codeBackground,
+    required this.grid,
+    required this.orbA,
+    required this.orbB,
+    required this.orbC,
   });
 
+  /// "Midnight Glass": graphite-navy with Python-blue and cyan light.
   static const dark = AppPalette(
-    background: Color(0xFF0A0E21),
-    surface: Color(0xFF141A33),
-    card: Color(0xFF1A2040),
-    cardBorder: Color(0xFF262D52),
-    codeBackground: Color(0xFF0D1229),
+    background: Color(0xFF090B12),
+    backgroundBottom: Color(0xFF151A27),
+    surface: Color(0xFF171C2A),
+    card: Color(0x14FFFFFF), // white 8%
+    cardBorder: Color(0x26FFFFFF), // white 15%
+    codeBackground: Color(0xE6080A10),
+    grid: Color(0x14FFFFFF),
+    orbA: Color(0xFF3776AB), // Python blue
+    orbB: Color(0xFF7C4DFF), // violet
+    orbC: Color(0xFF00D4FF), // cyan
   );
 
+  /// "AMOLED Black": pure black, glass only where there is content.
   static const amoled = AppPalette(
     background: Color(0xFF000000),
-    surface: Color(0xFF0B0B10),
-    card: Color(0xFF121219),
-    cardBorder: Color(0xFF25252F),
-    codeBackground: Color(0xFF07070B),
+    backgroundBottom: Color(0xFF07070B),
+    surface: Color(0xFF101016),
+    card: Color(0x0FFFFFFF), // white 6%
+    cardBorder: Color(0x21FFFFFF),
+    codeBackground: Color(0xF0050507),
+    grid: Color(0x0DFFFFFF),
+    orbA: Color(0xFF2B5B84),
+    orbB: Color(0xFF4A2F99),
+    orbC: Color(0xFF007A94),
   );
 
+  /// "Ocean Glass": deep sea blue with teal light.
   static const darkBlue = AppPalette(
-    background: Color(0xFF0A1A2F),
-    surface: Color(0xFF0F2440),
-    card: Color(0xFF143052),
-    cardBorder: Color(0xFF22466F),
-    codeBackground: Color(0xFF081526),
+    background: Color(0xFF051326),
+    backgroundBottom: Color(0xFF0D2A48),
+    surface: Color(0xFF0F2742),
+    card: Color(0x17FFFFFF), // white 9%
+    cardBorder: Color(0x29FFFFFF),
+    codeBackground: Color(0xE6041020),
+    grid: Color(0x14FFFFFF),
+    orbA: Color(0xFF00D4FF),
+    orbB: Color(0xFF00BFA5),
+    orbC: Color(0xFF3776AB),
   );
 
   static AppPalette of(AppThemeVariant v) => switch (v) {

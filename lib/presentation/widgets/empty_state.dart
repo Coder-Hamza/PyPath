@@ -99,13 +99,19 @@ class _EmptyIllustrationState extends State<EmptyIllustration>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _float,
-      builder: (context, _) => CustomPaint(
-        size: Size.square(widget.size),
-        painter: _EmptyPainter(
-          art: widget.art,
-          t: Curves.easeInOut.transform(_float.value),
+    // A fixed square, centred: in a ListView the painter would otherwise be
+    // stretched to the full width and draw over the text below it.
+    return Center(
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: AnimatedBuilder(
+          animation: _float,
+          builder: (context, _) => CustomPaint(
+            painter: _EmptyPainter(
+              art: widget.art,
+              t: Curves.easeInOut.transform(_float.value),
+            ),
+          ),
         ),
       ),
     );

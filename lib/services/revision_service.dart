@@ -57,9 +57,9 @@ class RevisionService extends ChangeNotifier {
   /// Days until revision 1, 2, 3 and 4.
   static const List<int> intervals = [1, 3, 7, 14];
 
-  /// Revisions needed for the "📚 Consistent Reviewer" badge.
+  /// Revisions needed for the "Consistent Reviewer" badge.
   static const int badgeThreshold = 10;
-  static const String badgeLabel = '📚 Consistent Reviewer';
+  static const String badgeLabel = 'Consistent Reviewer';
 
   final ProgressService progress;
   final DateTime Function() _now;

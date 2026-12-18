@@ -6,6 +6,7 @@ import '../../core/utils/day.dart';
 import '../../domain/models/daily_challenge.dart';
 import '../../services/daily_challenge_service.dart';
 import '../../services/progress_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/code_block.dart';
 
 /// Today's challenge: quiz, code reading, concept recall or bug fix.
@@ -42,7 +43,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         children: [
           Row(
             children: [
-              Text(challenge.type.emoji, style: const TextStyle(fontSize: 34)),
+              GlyphBadge(
+                icon: challenge.type.icon,
+                color: challenge.type.color,
+                size: 48,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -105,7 +110,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 }
 
-/// Seven circles (oldest → today): ✓ done, · missed.
+/// Seven circles (oldest → today): the challenge type's icon when done, a dash when missed.
 class ChallengeHistoryStrip extends StatelessWidget {
   final List<ChallengeDay> days;
   final bool compact;
@@ -151,9 +156,10 @@ class ChallengeHistoryStrip extends StatelessWidget {
                     ),
                   ),
                   child: d.done
-                      ? Text(
-                          d.record!.type.emoji,
-                          style: TextStyle(fontSize: compact ? 12 : 16),
+                      ? Icon(
+                          d.record!.type.icon,
+                          size: compact ? 12 : 16,
+                          color: d.record!.type.color,
                         )
                       : Icon(
                           Icons.remove_rounded,
@@ -209,7 +215,7 @@ class _ResultCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text('🎉', style: TextStyle(fontSize: 44)),
+          GlyphBadge.of(AppGlyph.celebrate, size: 60, circle: true),
           const SizedBox(height: 6),
           Text(
             fresh ? 'Challenge complete!' : "Today's challenge is done",
@@ -232,14 +238,16 @@ class _ResultCard extends StatelessWidget {
             ),
           ),
           if (record.bonus)
-            Text(
-              'Includes a +${DailyChallengeService.streakBonusXp} XP 7-day streak bonus 🔥',
+            IconText.of(
+              AppGlyph.streak,
+              'Includes a +${DailyChallengeService.streakBonusXp} XP 7-day streak bonus',
               textAlign: TextAlign.center,
               style: t.bodySmall?.copyWith(color: AppTheme.warning),
             ),
           const SizedBox(height: 8),
-          Text(
-            'Challenge streak: $streak day${streak == 1 ? '' : 's'} 🔥',
+          IconText.of(
+            AppGlyph.streak,
+            'Challenge streak: $streak day${streak == 1 ? '' : 's'}',
             style: t.bodySmall?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 4),
@@ -359,8 +367,9 @@ class _QuestionFlowState extends State<_QuestionFlow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _selected == q.correctIndex ? '✅ Correct!' : '❌ Not quite',
+                IconText.of(
+                  _selected == q.correctIndex ? AppGlyph.done : AppGlyph.wrong,
+                  _selected == q.correctIndex ? 'Correct!' : 'Not quite',
                   style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
@@ -583,16 +592,18 @@ class _ConceptRecallState extends State<_ConceptRecall> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: OutlinedButton.icon(
                   onPressed: _finishing ? null : () => _assess(false),
-                  child: const Text('🤔 Still learning'),
+                  icon: const Icon(Icons.psychology_alt_rounded, size: 18),
+                  label: const Text('Still learning'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton(
+                child: ElevatedButton.icon(
                   onPressed: _finishing ? null : () => _assess(true),
-                  child: const Text('✅ I knew it'),
+                  icon: const Icon(Icons.check_circle_rounded, size: 18),
+                  label: const Text('I knew it'),
                 ),
               ),
             ],

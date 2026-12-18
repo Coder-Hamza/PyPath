@@ -320,7 +320,7 @@ void main() {
         expect(find.textContaining('+75% vs last (25%)'), findsOneWidget);
         expect(find.byKey(const ValueKey('quiz-xp-gained')), findsOneWidget);
         expect(
-          find.text('⭐ +50 XP'),
+          find.text('+50 XP'),
           findsOneWidget,
           reason: 'topic 20 + quiz 30, after count-up',
         );
@@ -420,13 +420,13 @@ void main() {
       }
       await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const ValueKey('easter-egg')), findsOneWidget);
-      expect(find.text('🇵🇰'), findsOneWidget);
+      expect(find.byKey(const ValueKey('pk-flag')), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Made with ❤️ in Pakistan 🇵🇰'),
+        find.bySemanticsLabel('Made with love in Pakistan'),
         findsOneWidget,
       );
       expect(
-        find.text('Pakistan ka Python developer ban raha hai! 🚀'),
+        find.text('Pakistan ka Python developer ban raha hai!'),
         findsOneWidget,
       );
       await tearDownApp(tester);

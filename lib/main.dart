@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/screens/splash_screen.dart';
+import 'presentation/widgets/glass.dart';
 import 'presentation/widgets/motion.dart';
 import 'presentation/widgets/offline_banner.dart';
 import 'services/backup_service.dart';
@@ -149,8 +150,9 @@ class _PyPathAppState extends State<PyPathApp> {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.dark,
       // "Offline Mode" banner above every screen.
-      builder: (context, child) =>
-          OfflineBanner(child: child ?? const SizedBox()),
+      builder: (context, child) => GlassBackground(
+        child: OfflineBanner(child: child ?? const SizedBox()),
+      ),
       home: const SplashScreen(),
     );
   }

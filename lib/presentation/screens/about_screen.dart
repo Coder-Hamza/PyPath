@@ -9,7 +9,7 @@ import '../widgets/pypath_logo.dart';
 
 /// About PyPath: version, what's inside, credits.
 ///
-/// Psst… tap the logo 7 times quickly. 🇵🇰
+/// Psst… tap the logo 7 times quickly.
 class AboutScreen extends StatefulWidget {
   static const String routeName = '/about';
   const AboutScreen({super.key, this.clock});
@@ -47,13 +47,28 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
 
-    Widget row(IconData icon, String title, String value) => ListTile(
+    Widget row(
+      IconData icon,
+      String title,
+      String value, {
+      IconData? valueIcon,
+      Color? valueIconColor,
+    }) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: AppTheme.accent),
       title: Text(title),
-      trailing: Text(
-        value,
-        style: t.bodyMedium?.copyWith(color: AppTheme.textSecondary),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: t.bodyMedium?.copyWith(color: AppTheme.textSecondary),
+          ),
+          if (valueIcon != null) ...[
+            const SizedBox(width: 6),
+            Icon(valueIcon, size: 18, color: valueIconColor),
+          ],
+        ],
       ),
     );
 
@@ -109,7 +124,13 @@ class _AboutScreenState extends State<AboutScreen> {
                   row(Icons.menu_book_rounded, 'Topics', '74'),
                   row(Icons.cloud_off_rounded, 'Works offline', 'Yes'),
                   row(Icons.auto_awesome_rounded, 'AI tutor', 'Google Gemini'),
-                  row(Icons.flutter_dash, 'Made with', 'Flutter 💙'),
+                  row(
+                    Icons.flutter_dash,
+                    'Made with',
+                    'Flutter',
+                    valueIcon: Icons.favorite_rounded,
+                    valueIconColor: AppTheme.accent,
+                  ),
                 ],
               ),
             ),
@@ -140,7 +161,7 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 }
 
-/// 🇵🇰 "Made with ❤️ in Pakistan" — the hidden About-screen surprise.
+/// "Made with love in Pakistan" — the hidden About-screen surprise.
 Future<void> showPakistanEasterEgg(BuildContext context) {
   return showGeneralDialog<void>(
     context: context,
@@ -191,11 +212,11 @@ Future<void> showPakistanEasterEgg(BuildContext context) {
                   Swing(
                     infinite: true,
                     duration: const Duration(milliseconds: 1800),
-                    child: const Text('🇵🇰', style: TextStyle(fontSize: 72)),
+                    child: const _PakistanFlag(key: ValueKey('pk-flag')),
                   ),
                   const SizedBox(height: 8),
                   Semantics(
-                    label: 'Made with ❤️ in Pakistan 🇵🇰',
+                    label: 'Made with love in Pakistan',
                     excludeSemantics: true,
                     child: Row(
                       key: const ValueKey('made-in-pakistan'),
@@ -212,9 +233,13 @@ Future<void> showPakistanEasterEgg(BuildContext context) {
                         ),
                         HeartBeat(
                           infinite: true,
-                          child: const Text(
-                            '❤️',
-                            style: TextStyle(fontSize: 24),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 2),
+                            child: Icon(
+                              Icons.favorite_rounded,
+                              size: 26,
+                              color: AppColors.error,
+                            ),
                           ),
                         ),
                         Flexible(
@@ -233,7 +258,7 @@ Future<void> showPakistanEasterEgg(BuildContext context) {
                   FadeInUp(
                     delay: const Duration(milliseconds: 400),
                     child: Text(
-                      'Pakistan ka Python developer ban raha hai! 🚀',
+                      'Pakistan ka Python developer ban raha hai!',
                       textAlign: TextAlign.center,
                       style: t.titleMedium?.copyWith(
                         color: AppColors.mint,
@@ -243,12 +268,40 @@ Future<void> showPakistanEasterEgg(BuildContext context) {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('🐍 💚 🤍', style: TextStyle(fontSize: 22)),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.code_rounded,
+                        size: 24,
+                        color: AppColors.pythonYellow,
+                      ),
+                      SizedBox(width: 10),
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 22,
+                        color: AppColors.success,
+                      ),
+                      SizedBox(width: 10),
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 22,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 14),
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
                     style: TextButton.styleFrom(foregroundColor: Colors.white),
-                    child: const Text('Zindabad! 🎉'),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Zindabad!'),
+                        SizedBox(width: 6),
+                        Icon(Icons.celebration_rounded, size: 18),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -258,4 +311,63 @@ Future<void> showPakistanEasterEgg(BuildContext context) {
       );
     },
   );
+}
+
+/// A small drawn flag of Pakistan (white band, green field, crescent and
+/// star): renders the same on every platform, unlike the flag emoji.
+class _PakistanFlag extends StatelessWidget {
+  const _PakistanFlag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 108,
+      height: 72,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          Container(width: 27, color: Colors.white),
+          Expanded(
+            child: Container(
+              color: AppColors.pakistanGreen,
+              alignment: Alignment.center,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Transform.rotate(
+                    angle: -0.6,
+                    child: const Icon(
+                      Icons.nightlight_round,
+                      size: 40,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Positioned(
+                    right: 14,
+                    top: 14,
+                    child: Icon(
+                      Icons.star_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

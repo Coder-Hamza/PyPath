@@ -12,6 +12,7 @@ import '../../services/chat_service.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/progress_service.dart';
 import '../../services/user_prefs_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/rich_message.dart';
 import '../widgets/shimmer_loading.dart';
@@ -249,11 +250,14 @@ class _ChatScreenState extends State<ChatScreen> {
           const SizedBox(height: 12),
           const EmptyIllustration(art: EmptyArt.chat, size: 130),
           const SizedBox(height: 12),
-          Text(
-            'Assalam-o-Alaikum! 👋',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+          Center(
+            child: IconText.of(
+              AppGlyph.wave,
+              'Assalam-o-Alaikum!',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(height: 6),
           Text(

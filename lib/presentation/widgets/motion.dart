@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'app_icons.dart';
 import 'celebration_overlay.dart';
 
 /// Micro-interaction wrapper: shrinks slightly while pressed and lifts on
@@ -128,7 +129,7 @@ class _CountUpTextState extends State<CountUpText> {
   }
 }
 
-/// 🔥 that flickers (scale + slight tilt) — shown while on a streak.
+/// Flame icon that flickers (scale + slight tilt) — shown while on a streak.
 class AnimatedFlame extends StatefulWidget {
   final double size;
   const AnimatedFlame({super.key, this.size = 16});
@@ -166,7 +167,11 @@ class _AnimatedFlameState extends State<AnimatedFlame>
           ),
         );
       },
-      child: Text('🔥', style: TextStyle(fontSize: widget.size)),
+      child: Icon(
+        AppGlyph.streak.icon,
+        size: widget.size * 1.15,
+        color: AppGlyph.streak.color,
+      ),
     );
   }
 }
@@ -239,7 +244,7 @@ class ErrorView extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: const Text('🐍💥', style: TextStyle(fontSize: 40)),
+                child: GlyphBadge.of(AppGlyph.crash, size: 64, circle: true),
               ),
             ),
             const SizedBox(height: 22),

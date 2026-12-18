@@ -17,8 +17,10 @@ import '../../services/progress_service.dart';
 import '../../services/snippet_service.dart';
 import '../../services/user_prefs_service.dart';
 import '../../services/xp_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/data_actions.dart';
 import '../widgets/gamification_cards.dart';
+import '../widgets/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/phase_card.dart';
 import '../widgets/progress_dashboard.dart';
@@ -148,7 +150,11 @@ class _HomeScreenState extends State<HomeScreen> {
           await showDialog<void>(
             context: this.context,
             builder: (ctx) => AlertDialog(
-              title: const Text('🎓 Certificate earned!'),
+              title: IconText.of(
+                AppGlyph.certificate,
+                'Certificate earned!',
+                iconSize: 26,
+              ),
               content: Text(
                 'You completed Phase ${cert.phaseId}: ${cert.phaseTitle}. '
                 'Your certificate is saved in the app — share it with the world!',
@@ -211,14 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       floatingActionButton: FadeInUp(
         delay: const Duration(milliseconds: 500),
-        child: FloatingActionButton.extended(
-          heroTag: 'ask-ai',
-          onPressed: () => ChatScreen.open(context),
-          backgroundColor: AppTheme.secondary,
-          foregroundColor: Colors.white,
-          icon: const Icon(Icons.auto_awesome_rounded),
-          label: const Text('Ask AI'),
-        ),
+        child: _AskAiButton(onPressed: () => ChatScreen.open(context)),
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -235,236 +234,263 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: FadeInDown(
                   duration: const Duration(milliseconds: 600),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 12, 8),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 8, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const PyPathLogo(size: 42),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                Greeting.greet(
-                                  DateTime.now(),
-                                  prefs.displayName,
-                                ),
-                                key: const ValueKey('home-greeting'),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.25,
-                                ),
+                        Row(
+                          children: [
+                            const PyPathLogo(size: 36),
+                            const SizedBox(width: 10),
+                            GradientText(
+                              'PyPath',
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                Greeting.todayLine(
-                                  progress.minutesToday,
-                                  prefs.dailyGoalMinutes,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color:
-                                      progress.minutesToday >=
-                                          prefs.dailyGoalMinutes
-                                      ? AppTheme.success
-                                      : AppTheme.accent,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Roadmap',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => _push(
+                                RoadmapScreen.routeName,
+                                const RoadmapScreen(),
                               ),
-                            ],
-                          ),
+                              icon: const Icon(Icons.map_rounded),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Search topics',
+                              onPressed: () => _push(
+                                SearchScreen.routeName,
+                                const SearchScreen(),
+                              ),
+                              icon: const Icon(Icons.search_rounded),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Bookmarks',
+                              onPressed: () => _push(
+                                BookmarksScreen.routeName,
+                                const BookmarksScreen(),
+                              ),
+                              icon: Badge(
+                                isLabelVisible: progress.bookmarkCount > 0,
+                                label: Text('${progress.bookmarkCount}'),
+                                backgroundColor: AppTheme.secondary,
+                                child: const Icon(Icons.bookmarks_outlined),
+                              ),
+                            ),
+                            PopupMenuButton<_MenuAction>(
+                              tooltip: 'More',
+                              icon: const Icon(Icons.more_vert_rounded),
+                              color: AppTheme.surface,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              onSelected: (action) {
+                                switch (action) {
+                                  case _MenuAction.roadmap:
+                                    _push(
+                                      RoadmapScreen.routeName,
+                                      const RoadmapScreen(),
+                                    );
+                                  case _MenuAction.reviewList:
+                                    _push(
+                                      ReviewListScreen.routeName,
+                                      const ReviewListScreen(),
+                                    );
+                                  case _MenuAction.certificates:
+                                    _push(
+                                      CertificatesScreen.routeName,
+                                      const CertificatesScreen(),
+                                    );
+                                  case _MenuAction.glossary:
+                                    _push(
+                                      GlossaryScreen.routeName,
+                                      const GlossaryScreen(),
+                                    );
+                                  case _MenuAction.export:
+                                    shareProgressReport(context);
+                                  case _MenuAction.notes:
+                                    _push(
+                                      NotesScreen.routeName,
+                                      const NotesScreen(),
+                                    );
+                                  case _MenuAction.settings:
+                                    _push(
+                                      SettingsScreen.routeName,
+                                      const SettingsScreen(),
+                                    );
+                                  case _MenuAction.reminder:
+                                    showReminderSheet(context);
+                                  case _MenuAction.reset:
+                                    _confirmReset();
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                const PopupMenuItem(
+                                  value: _MenuAction.roadmap,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.map_rounded,
+                                      color: AppTheme.accent,
+                                    ),
+                                    title: Text('Roadmap'),
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: _MenuAction.reviewList,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const Icon(
+                                      Icons.flag_rounded,
+                                      color: AppTheme.error,
+                                    ),
+                                    title: Text(
+                                      'Review list (${progress.difficultCount})',
+                                    ),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _MenuAction.certificates,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.workspace_premium_rounded,
+                                      color: AppColors.gold,
+                                    ),
+                                    title: Text('Certificates'),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _MenuAction.glossary,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.menu_book_outlined,
+                                      color: AppTheme.accent,
+                                    ),
+                                    title: Text('Glossary'),
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: _MenuAction.notes,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const Icon(
+                                      Icons.sticky_note_2_outlined,
+                                      color: AppTheme.warning,
+                                    ),
+                                    title: const Text('My notes'),
+                                    subtitle: Text(
+                                      '${context.read<NotesService>().count} saved',
+                                    ),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _MenuAction.export,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.ios_share_rounded,
+                                      color: AppTheme.success,
+                                    ),
+                                    title: Text('Export progress'),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _MenuAction.settings,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.settings_outlined,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                    title: Text('Settings'),
+                                    subtitle: Text('AI key, goals'),
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: _MenuAction.reminder,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: const Icon(
+                                      Icons.notifications_active_outlined,
+                                      color: AppTheme.accent,
+                                    ),
+                                    title: const Text('Daily reminder'),
+                                    subtitle: Text(
+                                      context
+                                              .read<NotificationService>()
+                                              .enabled
+                                          ? 'On • ${context.read<NotificationService>().timeLabel}'
+                                          : 'Off',
+                                    ),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _MenuAction.reset,
+                                  child: ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.restart_alt_rounded,
+                                      color: AppTheme.error,
+                                    ),
+                                    title: Text('Reset progress'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          tooltip: 'Roadmap',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => _push(
-                            RoadmapScreen.routeName,
-                            const RoadmapScreen(),
-                          ),
-                          icon: const Icon(Icons.map_rounded),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: 'Search topics',
-                          onPressed: () => _push(
-                            SearchScreen.routeName,
-                            const SearchScreen(),
-                          ),
-                          icon: const Icon(Icons.search_rounded),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: 'Bookmarks',
-                          onPressed: () => _push(
-                            BookmarksScreen.routeName,
-                            const BookmarksScreen(),
-                          ),
-                          icon: Badge(
-                            isLabelVisible: progress.bookmarkCount > 0,
-                            label: Text('${progress.bookmarkCount}'),
-                            backgroundColor: AppTheme.secondary,
-                            child: const Icon(Icons.bookmarks_outlined),
-                          ),
-                        ),
-                        PopupMenuButton<_MenuAction>(
-                          tooltip: 'More',
-                          icon: const Icon(Icons.more_vert_rounded),
-                          color: AppTheme.surface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          onSelected: (action) {
-                            switch (action) {
-                              case _MenuAction.roadmap:
-                                _push(
-                                  RoadmapScreen.routeName,
-                                  const RoadmapScreen(),
-                                );
-                              case _MenuAction.reviewList:
-                                _push(
-                                  ReviewListScreen.routeName,
-                                  const ReviewListScreen(),
-                                );
-                              case _MenuAction.certificates:
-                                _push(
-                                  CertificatesScreen.routeName,
-                                  const CertificatesScreen(),
-                                );
-                              case _MenuAction.glossary:
-                                _push(
-                                  GlossaryScreen.routeName,
-                                  const GlossaryScreen(),
-                                );
-                              case _MenuAction.export:
-                                shareProgressReport(context);
-                              case _MenuAction.notes:
-                                _push(
-                                  NotesScreen.routeName,
-                                  const NotesScreen(),
-                                );
-                              case _MenuAction.settings:
-                                _push(
-                                  SettingsScreen.routeName,
-                                  const SettingsScreen(),
-                                );
-                              case _MenuAction.reminder:
-                                showReminderSheet(context);
-                              case _MenuAction.reset:
-                                _confirmReset();
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            const PopupMenuItem(
-                              value: _MenuAction.roadmap,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.map_rounded,
-                                  color: AppTheme.accent,
+                        const SizedBox(height: 14),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    Greeting.greet(
+                                      DateTime.now(),
+                                      prefs.displayName,
+                                    ),
+                                    key: const ValueKey('home-greeting'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.headlineSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.4,
+                                      height: 1.2,
+                                    ),
+                                  ),
                                 ),
-                                title: Text('Roadmap'),
-                              ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  AppGlyph.wave.icon,
+                                  size: 26,
+                                  color: AppGlyph.wave.color,
+                                ),
+                              ],
                             ),
-                            PopupMenuItem(
-                              value: _MenuAction.reviewList,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                  Icons.flag_rounded,
-                                  color: AppTheme.error,
-                                ),
-                                title: Text(
-                                  'Review list (${progress.difficultCount})',
-                                ),
+                            const SizedBox(height: 2),
+                            Text(
+                              Greeting.todayLine(
+                                progress.minutesToday,
+                                prefs.dailyGoalMinutes,
                               ),
-                            ),
-                            const PopupMenuItem(
-                              value: _MenuAction.certificates,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.workspace_premium_rounded,
-                                  color: AppColors.gold,
-                                ),
-                                title: Text('Certificates'),
-                              ),
-                            ),
-                            const PopupMenuItem(
-                              value: _MenuAction.glossary,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.menu_book_outlined,
-                                  color: AppTheme.accent,
-                                ),
-                                title: Text('Glossary'),
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: _MenuAction.notes,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                  Icons.sticky_note_2_outlined,
-                                  color: AppTheme.warning,
-                                ),
-                                title: const Text('My notes'),
-                                subtitle: Text(
-                                  '${context.read<NotesService>().count} saved',
-                                ),
-                              ),
-                            ),
-                            const PopupMenuItem(
-                              value: _MenuAction.export,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.ios_share_rounded,
-                                  color: AppTheme.success,
-                                ),
-                                title: Text('Export progress'),
-                              ),
-                            ),
-                            const PopupMenuItem(
-                              value: _MenuAction.settings,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.settings_outlined,
-                                  color: AppTheme.textSecondary,
-                                ),
-                                title: Text('Settings'),
-                                subtitle: Text('AI key, goals'),
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: _MenuAction.reminder,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                  Icons.notifications_active_outlined,
-                                  color: AppTheme.accent,
-                                ),
-                                title: const Text('Daily reminder'),
-                                subtitle: Text(
-                                  context.read<NotificationService>().enabled
-                                      ? 'On • ${context.read<NotificationService>().timeLabel}'
-                                      : 'Off',
-                                ),
-                              ),
-                            ),
-                            const PopupMenuItem(
-                              value: _MenuAction.reset,
-                              child: ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  Icons.restart_alt_rounded,
-                                  color: AppTheme.error,
-                                ),
-                                title: Text('Reset progress'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color:
+                                    progress.minutesToday >=
+                                        prefs.dailyGoalMinutes
+                                    ? AppTheme.success
+                                    : AppTheme.accent,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
@@ -488,6 +514,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             const StreakChip(),
                             const SizedBox(width: 10),
+                            Icon(
+                              Greeting.streakIcon(streak),
+                              size: 18,
+                              color: Greeting.streakColor(streak),
+                            ),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 Greeting.streakMessage(streak),
@@ -504,7 +536,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: _QuickAction(
-                                emoji: '📖',
+                                icon: Icons.menu_book_rounded,
+                                color: AppTheme.accent,
                                 label: 'Glossary',
                                 onTap: () => _push(
                                   GlossaryScreen.routeName,
@@ -516,7 +549,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: _QuickAction(
                                 key: const ValueKey('quick-snippets'),
-                                emoji: '📌',
+                                icon: Icons.push_pin_rounded,
+                                color: AppGlyph.pin.color,
                                 label: 'Snippets · $snippetCount',
                                 onTap: () => _push(
                                   SnippetsScreen.routeName,
@@ -527,7 +561,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: _QuickAction(
-                                emoji: '📝',
+                                icon: Icons.edit_note_rounded,
+                                color: AppTheme.warning,
                                 label: 'My Notes',
                                 onTap: () => _push(
                                   NotesScreen.routeName,
@@ -538,7 +573,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: _QuickAction(
-                                emoji: '🪪',
+                                icon: Icons.badge_rounded,
+                                color: AppTheme.secondary,
                                 label: 'Progress Card',
                                 onTap: () => _push(
                                   ProgressCardScreen.routeName,
@@ -655,9 +691,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
                             key: ValueKey('filter-${d?.name ?? 'all'}'),
-                            label: Text(
-                              d == null ? 'All' : '${d.emoji} ${d.label}',
-                            ),
+                            avatar: d == null
+                                ? null
+                                : Icon(d.icon, size: 16, color: d.color),
+                            label: Text(d == null ? 'All' : d.label),
                             selected: filter == d,
                             onSelected: (_) => prefs.setDifficultyFilter(d),
                           ),
@@ -715,12 +752,14 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _QuickAction extends StatelessWidget {
-  final String emoji;
+  final IconData icon;
+  final Color color;
   final String label;
   final VoidCallback onTap;
   const _QuickAction({
     super.key,
-    required this.emoji,
+    required this.icon,
+    required this.color,
     required this.label,
     required this.onTap,
   });
@@ -744,8 +783,8 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 22)),
-              const SizedBox(height: 4),
+              GlyphBadge(icon: icon, color: color, size: 30),
+              const SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -806,14 +845,59 @@ class _QuoteCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            'Keep going 🚀',
+          IconText.of(
+            AppGlyph.rocket,
+            'Keep going',
             style: textTheme.labelMedium?.copyWith(
               color: AppTheme.accent,
               fontWeight: FontWeight.w600,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Ask AI": a glowing cyan → violet gradient pill.
+class _AskAiButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const _AskAiButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(22);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: AppTheme.primaryGradient,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+        boxShadow: AppTheme.glow(AppTheme.secondary, strength: 0.55),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const ValueKey('ask-ai'),
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.auto_awesome_rounded, color: Colors.white),
+                const SizedBox(width: 10),
+                Text(
+                  'Ask AI',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

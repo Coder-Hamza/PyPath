@@ -103,7 +103,7 @@ void main() {
     await progress.addStudyTime(const Duration(minutes: 12));
     await pumpScreen(tester, const HomeScreen());
     expect(find.text('Ask AI'), findsOneWidget);
-    expect(find.text('🔥'), findsWidgets);
+    expect(find.byIcon(Icons.local_fire_department_rounded), findsWidgets);
     // The weekly chart sits below the new XP / challenge cards.
     await tester.scrollUntilVisible(
       find.text('This week'),
@@ -162,7 +162,7 @@ void main() {
 
   testWidgets('chat sends a message and renders the reply', (tester) async {
     await pumpScreen(tester, const ChatScreen());
-    expect(find.text('Assalam-o-Alaikum! 👋'), findsOneWidget);
+    expect(find.text('Assalam-o-Alaikum!'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'What is a list?');
     await tester.tap(find.byTooltip('Send'));
     await tester.pump();

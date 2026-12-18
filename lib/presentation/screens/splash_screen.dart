@@ -22,6 +22,7 @@ import '../../services/xp_service.dart';
 import '../widgets/pypath_logo.dart';
 import 'home_screen.dart';
 import 'onboarding_screen.dart';
+import '../widgets/glass.dart';
 
 export '../widgets/pypath_logo.dart' show PyPathLogo;
 
@@ -120,7 +121,7 @@ class _SplashScreenState extends State<SplashScreen>
               : OnboardingScreen.routeName,
         ),
         transitionDuration: const Duration(milliseconds: 700),
-        pageBuilder: (_, _, _) => next,
+        pageBuilder: (_, _, _) => GlassBackground(child: next),
         transitionsBuilder: (_, animation, _, child) => FadeTransition(
           opacity: animation,
           child: ScaleTransition(
@@ -152,7 +153,10 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: RadialGradient(
             center: Alignment(0, -0.2),
             radius: 1.1,
-            colors: [AppColors.splashGlow, AppTheme.background],
+            colors: [
+              AppTheme.accent.withValues(alpha: 0.10),
+              Colors.transparent,
+            ],
           ),
         ),
         child: SafeArea(

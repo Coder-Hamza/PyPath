@@ -23,3 +23,10 @@ def test_contents_start_with_user_and_merge_roles():
     )
     contents = prompt_service.build_contents(req, max_history=10)
     assert contents == [{"role": "user", "parts": [{"text": "first try"}, {"text": "second try"}]}]
+
+
+def test_api_key_strips_bom_and_whitespace():
+    from app.core.config import Settings
+
+    s = Settings(gemini_api_key="﻿abc123 \n")
+    assert s.api_key == "abc123"

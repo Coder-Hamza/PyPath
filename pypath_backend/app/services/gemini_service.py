@@ -1,5 +1,8 @@
 """All Gemini API logic: the HTTP call, reply parsing and error mapping."""
 
+import logging
+import time
+
 import httpx
 
 from app.core.config import Settings
@@ -8,6 +11,7 @@ from app.core.errors import (
     BadRequestError,
     BlockedError,
     EmptyReplyError,
+    ModelUnavailableError,
     QuotaExceededError,
     RateLimitedError,
     ServerConfigError,
@@ -15,6 +19,18 @@ from app.core.errors import (
     UpstreamServerError,
     UpstreamTimeoutError,
     UpstreamUnreachableError,
+)
+
+log = logging.getLogger("pypath.gemini")
+
+# Failures where another model may still answer (busy, slow, gone, quota).
+RETRYABLE = (
+    UpstreamTimeoutError,
+    UpstreamUnreachableError,
+    UpstreamServerError,
+    RateLimitedError,
+    QuotaExceededError,
+    ModelUnavailableError,
 )
 
 
@@ -26,6 +42,7 @@ class GeminiService:
     async def generate(self, contents: list[dict], system_prompt: str) -> str:
         """Sends the conversation to Gemini and returns the reply text.
 
+        Tries the main model, then each fallback model while time is left.
         Raises an `AppError` subclass for every failure.
         """
         key = self.settings.api_key
@@ -43,22 +60,47 @@ class GeminiService:
             },
         }
 
+        deadline = time.monotonic() + self.settings.total_timeout_seconds
+        last_error: AppError = UpstreamTimeoutError()
+        async with httpx.AsyncClient(transport=self._transport) as client:
+            for model in self.settings.models:
+                remaining = deadline - time.monotonic()
+                if remaining < 2:
+                    break
+                try:
+                    return await self._call(
+                        client, model, key, payload,
+                        min(self.settings.timeout_seconds, remaining),
+                    )
+                except RETRYABLE as e:
+                    log.warning("Gemini model %s failed (%s); trying next", model, e.code)
+                    last_error = e
+        raise last_error
+
+    async def _call(
+        self, client: httpx.AsyncClient, model: str, key: str, payload: dict, timeout: float
+    ) -> str:
+        """One request to one model."""
         try:
-            async with httpx.AsyncClient(
-                timeout=self.settings.timeout_seconds, transport=self._transport
-            ) as client:
-                response = await client.post(
-                    self.settings.gemini_url,
-                    headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                    json=payload,
-                )
+            response = await client.post(
+                self.settings.gemini_url_for(model),
+                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                json=payload,
+                timeout=timeout,
+            )
         except httpx.TimeoutException as e:
+            log.warning("Gemini %s timed out after %.0fs", model, timeout)
             raise UpstreamTimeoutError() from e
         except httpx.HTTPError as e:
+            log.warning("Gemini %s unreachable: %r", model, e)
             raise UpstreamUnreachableError() from e
 
         if response.status_code != 200:
-            raise self._error_for(response)
+            log.warning(
+                "Gemini %s returned HTTP %s: %s",
+                model, response.status_code, response.text[:300],
+            )
+            raise self._error_for(response, model)
 
         try:
             data = response.json()
@@ -73,14 +115,17 @@ class GeminiService:
             raise BlockedError()  # the prompt itself was blocked
         first = candidates[0] or {}
         parts = (first.get("content") or {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+        # Thinking models may add "thought" parts; only the answer is shown.
+        text = "".join(
+            p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")
+        ).strip()
         if text:
             return text
         if first.get("finishReason") == "SAFETY":
             raise BlockedError()
         raise EmptyReplyError()
 
-    def _error_for(self, response: httpx.Response) -> AppError:
+    def _error_for(self, response: httpx.Response, model: str) -> AppError:
         """Turns a Gemini error response into a friendly AppError."""
         message, reasons = "", ""
         try:
@@ -100,7 +145,7 @@ class GeminiService:
                 return QuotaExceededError()
             return RateLimitedError()
         if status == 404:
-            return ServerConfigError(f'The AI model "{self.settings.model}" is not available.')
+            return ModelUnavailableError(f'The AI model "{model}" is not available.')
         if status == 400:
             return BadRequestError()
         if status >= 500:

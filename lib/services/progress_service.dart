@@ -482,7 +482,7 @@ class ProgressService extends ChangeNotifier {
       }
     }
     return const Milestone(
-      title: 'PyPath complete! 🎓',
+      title: 'PyPath complete!',
       subtitle: 'You finished all 10 phases. Time to apply!',
       progress: 1,
     );

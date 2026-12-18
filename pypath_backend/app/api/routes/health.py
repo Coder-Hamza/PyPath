@@ -16,5 +16,6 @@ async def health(cfg: Settings = Depends(get_settings)) -> HealthResponse:
         status="ok",
         service="PyPath AI backend",
         model=cfg.model,
+        fallback_models=cfg.models[1:],
         key_configured=bool(cfg.api_key),
     )

@@ -37,6 +37,10 @@ class ServerConfigError(AppError):
     message = "PyPath AI is not set up correctly. Please try again later."
 
 
+class ModelUnavailableError(ServerConfigError):
+    """The configured model does not exist (any more) for this key."""
+
+
 class RateLimitedError(AppError):
     status_code = 429
     code = "rate_limited"

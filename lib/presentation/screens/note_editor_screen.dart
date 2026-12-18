@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/notes_service.dart';
+import '../widgets/app_icons.dart';
 
 /// Runs [action] once calls stop for [delay] (used for note auto-save).
 class Debouncer {
@@ -117,7 +118,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     final status = switch (_state) {
       _SaveState.idle => '',
       _SaveState.editing => 'Saving…',
-      _SaveState.saved => 'Saved ✓',
+      _SaveState.saved => 'Saved',
     };
 
     return Scaffold(
@@ -145,15 +146,22 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
           Center(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Text(
-                status,
-                key: ValueKey(status),
-                style: textTheme.labelMedium?.copyWith(
-                  color: _state == _SaveState.saved
-                      ? AppTheme.success
-                      : AppTheme.textSecondary,
-                ),
-              ),
+              child: _state == _SaveState.saved
+                  ? IconText(
+                      Icons.check_circle_rounded,
+                      status,
+                      key: ValueKey(status),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppTheme.success,
+                      ),
+                    )
+                  : Text(
+                      status,
+                      key: ValueKey(status),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
             ),
           ),
           IconButton(

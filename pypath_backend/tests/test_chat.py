@@ -21,7 +21,7 @@ def test_reply_and_request_shape(client, gemini):
     r = client.post("/chat", json=BODY)
     assert r.status_code == 200 and r.json() == {"reply": "A list holds items."}
     assert gemini.request.headers["x-goog-api-key"] == "test-key"
-    assert gemini.request.url.path.endswith("/models/gemini-flash-latest:generateContent")
+    assert gemini.request.url.path.endswith("/models/gemini-3.5-flash-lite:generateContent")
     sent = gemini.json
     assert [c["role"] for c in sent["contents"]] == ["user", "model", "user"]
     assert sent["contents"][-1]["parts"][0]["text"] == "What is a list?"
@@ -91,3 +91,37 @@ def test_cors(client):
         "/chat", headers={"Origin": "http://x.com", "Access-Control-Request-Method": "POST"}
     )
     assert r.headers.get("access-control-allow-origin") in ("*", "http://x.com")
+
+
+def test_falls_back_to_next_model_when_busy(make_client, gemini):
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.path)
+        if len(calls) == 1:
+            return httpx.Response(503, json={"error": {"message": "high demand"}})
+        if len(calls) == 2:
+            raise httpx.ReadTimeout("slow")
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [
+            {"text": "thinking...", "thought": True}, {"text": "Hello!"}]}}]})
+
+    gemini.handler = handler
+    r = make_client().post("/chat", json=BODY)
+    assert r.status_code == 200 and r.json() == {"reply": "Hello!"}
+    assert [c.split("/models/")[1] for c in calls] == [
+        "gemini-3.5-flash-lite:generateContent",
+        "gemini-3.5-flash:generateContent",
+        "gemini-3.1-flash-lite:generateContent",
+    ]
+
+
+def test_bad_request_is_not_retried(make_client, gemini):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(400, json={"error": {"message": "bad"}})
+
+    gemini.handler = handler
+    r = make_client().post("/chat", json=BODY)
+    assert r.status_code == 400 and len(calls) == 1

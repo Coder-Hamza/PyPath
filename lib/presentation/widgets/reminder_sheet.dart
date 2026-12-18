@@ -58,7 +58,7 @@ class _ReminderSheetState extends State<_ReminderSheet> {
   void _showResult(ReminderResult result, NotificationService service) {
     switch (result) {
       case ReminderResult.scheduled:
-        _snack('Reminder set for ${service.timeLabel} every day ⏰');
+        _snack('Reminder set for ${service.timeLabel} every day');
       case ReminderResult.permissionDenied:
         _snack('Notification permission denied. Enable it in system settings.');
       case ReminderResult.unsupported:

@@ -75,7 +75,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     for (final l in PythonLevel.values)
                       ChoiceChip(
                         key: ValueKey('settings-level-${l.name}'),
-                        label: Text('${l.emoji} ${l.label}'),
+                        avatar: Icon(l.icon, size: 18, color: l.color),
+                        label: Text(l.label),
                         selected: prefs.pythonLevel == l,
                         onSelected: (_) => prefs.setPythonLevel(l),
                       ),
@@ -136,7 +137,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     for (final g in LearningGoal.values)
                       ChoiceChip(
-                        label: Text('${g.emoji} ${g.label}'),
+                        avatar: Icon(g.icon, size: 18, color: g.color),
+                        label: Text(g.label),
                         selected: prefs.learningGoal == g,
                         onSelected: (_) => prefs.setLearningGoal(g),
                       ),
@@ -414,10 +416,10 @@ class _GoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final icon = switch (minutes) {
-      15 => '🌱',
-      30 => '🚶',
-      45 => '🏃',
-      _ => '🚀',
+      15 => Icons.spa_rounded,
+      30 => Icons.directions_walk_rounded,
+      45 => Icons.directions_run_rounded,
+      _ => Icons.rocket_launch_rounded,
     };
     return InkWell(
       key: ValueKey('goal-tile-$minutes'),
@@ -438,7 +440,11 @@ class _GoalTile extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(icon, style: const TextStyle(fontSize: 20)),
+            Icon(
+              icon,
+              size: 22,
+              color: selected ? AppTheme.accent : AppTheme.textSecondary,
+            ),
             const SizedBox(height: 4),
             FittedBox(
               child: Text(

@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/progress_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/topic_tile.dart';
 import 'quiz_screen.dart';
 import 'topic_screen.dart';
 
-/// Topics marked "difficult" from the topic screen (🚩).
+/// Topics marked "difficult" from the topic screen (flag button).
 class ReviewListScreen extends StatelessWidget {
   static const String routeName = '/review-list';
   const ReviewListScreen({super.key});
@@ -24,7 +25,7 @@ class ReviewListScreen extends StatelessWidget {
               art: EmptyArt.bookmarks,
               title: 'Nothing to review',
               message:
-                  'Tap the 🚩 flag on a lesson you find difficult — it will '
+                  'Tap the flag on a lesson you find difficult — it will '
                   'show up here so you can come back to it.',
             )
           : ListView.separated(
@@ -43,7 +44,7 @@ class ReviewListScreen extends StatelessWidget {
                       color: AppTheme.success.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Text('Got it ✓'),
+                    child: IconText.of(AppGlyph.done, 'Got it'),
                   ),
                   onDismissed: (_) => progress.toggleDifficult(item.topic.id),
                   child: Column(

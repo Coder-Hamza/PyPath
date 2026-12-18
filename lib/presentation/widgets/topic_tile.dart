@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/difficulty.dart';
 import '../../domain/models/topic_model.dart';
+import 'app_icons.dart';
 import 'difficulty_badge.dart';
 
 /// A row representing a single topic (phase detail, search, bookmarks).
@@ -41,13 +42,14 @@ class TopicTile extends StatelessWidget {
     final completed = topic.isCompleted;
 
     final String subtitle;
+    // A trophy icon goes before the "Best …%" subtitle.
+    final showTrophy = !isLocked && quizScore != null;
     if (isLocked) {
       subtitle = 'Locked • finish earlier phases first';
     } else if (completed) {
-      subtitle =
-          'Completed${quizScore != null ? ' • 🏆 Best $quizScore%' : ''}';
+      subtitle = 'Completed${quizScore != null ? ' • Best $quizScore%' : ''}';
     } else if (quizScore != null) {
-      subtitle = '🏆 Best $quizScore% • Try again';
+      subtitle = 'Best $quizScore% • Try again';
     } else {
       subtitle =
           '~${topic.estimatedMinutes} min • ${topic.quiz.length} questions';
@@ -134,14 +136,27 @@ class TopicTile extends StatelessWidget {
                         compact: true,
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: completed && !isLocked
-                              ? AppTheme.success
-                              : AppTheme.textSecondary,
+                      if (showTrophy)
+                        IconText(
+                          AppGlyph.trophy.icon,
+                          subtitle,
+                          iconColor: AppGlyph.trophy.color,
+                          iconSize: 15,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: completed
+                                ? AppTheme.success
+                                : AppTheme.textSecondary,
+                          ),
+                        )
+                      else
+                        Text(
+                          subtitle,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: completed && !isLocked
+                                ? AppTheme.success
+                                : AppTheme.textSecondary,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

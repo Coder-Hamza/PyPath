@@ -20,7 +20,7 @@ class CodeBlock extends StatelessWidget {
   /// When set, a "Try it" button opens the code playground.
   final VoidCallback? onTryIt;
 
-  /// Shows a 📌 "Save to My Snippets" button when set.
+  /// Shows a pin "Save to My Snippets" button when set.
   final VoidCallback? onSave;
 
   const CodeBlock({

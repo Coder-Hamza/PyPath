@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_colors.dart';
@@ -16,6 +16,20 @@ enum LearningGoal {
   final String label;
   final String emoji;
   const LearningGoal(this.label, this.emoji);
+
+  IconData get icon => switch (this) {
+    LearningGoal.getAJob => Icons.work_rounded,
+    LearningGoal.freelancing => Icons.public_rounded,
+    LearningGoal.personalProjects => Icons.construction_rounded,
+    LearningGoal.learnAi => Icons.smart_toy_rounded,
+  };
+
+  Color get color => switch (this) {
+    LearningGoal.getAJob => const Color(0xFF00D4FF),
+    LearningGoal.freelancing => const Color(0xFF00E676),
+    LearningGoal.personalProjects => const Color(0xFFFFC857),
+    LearningGoal.learnAi => const Color(0xFFB388FF),
+  };
 
   static LearningGoal? fromName(String? name) {
     for (final g in values) {
@@ -54,6 +68,20 @@ enum PythonLevel {
   /// Welcome message shown for this level.
   final String welcome;
   const PythonLevel(this.label, this.emoji, this.welcome);
+
+  IconData get icon => switch (this) {
+    PythonLevel.beginner => Icons.egg_rounded,
+    PythonLevel.little => Icons.spa_rounded,
+    PythonLevel.intermediate => Icons.rocket_launch_rounded,
+    PythonLevel.advanced => Icons.psychology_rounded,
+  };
+
+  Color get color => switch (this) {
+    PythonLevel.beginner => const Color(0xFF7FDBFF),
+    PythonLevel.little => const Color(0xFF00E676),
+    PythonLevel.intermediate => const Color(0xFF00D4FF),
+    PythonLevel.advanced => const Color(0xFFB388FF),
+  };
 
   static PythonLevel? fromName(String? name) {
     for (final l in values) {

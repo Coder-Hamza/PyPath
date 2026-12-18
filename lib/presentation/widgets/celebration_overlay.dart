@@ -91,8 +91,10 @@ class _CelebrationView extends StatelessWidget {
                           shape: BoxShape.circle,
                           gradient: AppTheme.primaryGradient,
                         ),
-                        child: const Icon(
-                          Icons.emoji_events_rounded,
+                        child: Icon(
+                          finishedAll
+                              ? Icons.workspace_premium_rounded
+                              : Icons.emoji_events_rounded,
                           color: Colors.white,
                           size: 56,
                         ),
@@ -103,8 +105,8 @@ class _CelebrationView extends StatelessWidget {
                       delay: const Duration(milliseconds: 300),
                       child: Text(
                         finishedAll
-                            ? 'PyPath Complete! 🎓'
-                            : 'Phase $phaseId Complete! 🎉',
+                            ? 'PyPath Complete!'
+                            : 'Phase $phaseId Complete!',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,

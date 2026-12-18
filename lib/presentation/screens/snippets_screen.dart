@@ -22,7 +22,7 @@ Future<void> saveCodeAsSnippet(
   if (snippets.containsCode(code)) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Already in My Snippets ✓')));
+      ..showSnackBar(const SnackBar(content: Text('Already in My Snippets')));
     return;
   }
   await snippets.add(
@@ -35,7 +35,7 @@ Future<void> saveCodeAsSnippet(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: const Text('Saved to My Snippets 📌'),
+        content: const Text('Saved to My Snippets'),
         action: SnackBarAction(
           label: 'View',
           onPressed: () => Navigator.of(context).push(
@@ -176,7 +176,7 @@ class _SnippetsScreenState extends State<SnippetsScreen> {
                           ? 'No snippets yet'
                           : 'No matches',
                       message: service.count == 0
-                          ? 'Save code from any lesson with the 📌 button, or write your own.'
+                          ? 'Save code from any lesson with the pin button, or write your own.'
                           : 'Try another search or tag.',
                     )
                   : ListView.separated(
@@ -213,7 +213,7 @@ class _SnippetCard extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Code copied ✓')));
+        ..showSnackBar(const SnackBar(content: Text('Code copied')));
     }
   }
 

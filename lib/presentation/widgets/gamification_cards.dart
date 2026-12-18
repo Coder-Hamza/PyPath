@@ -10,6 +10,7 @@ import '../../services/revision_service.dart';
 import '../../services/xp_service.dart';
 import '../screens/daily_challenge_screen.dart';
 import '../screens/quiz_screen.dart';
+import 'app_icons.dart';
 import 'celebration_overlay.dart';
 import 'motion.dart';
 
@@ -55,15 +56,11 @@ class LevelCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppTheme.primaryGradient,
-                ),
-                child: Text(level.emoji, style: const TextStyle(fontSize: 26)),
+              GlyphBadge(
+                icon: level.icon,
+                color: level.color,
+                size: 52,
+                circle: true,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -110,10 +107,33 @@ class LevelCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    Text.rich(
                       next == null
-                          ? 'Max level reached — legend! 🏆'
-                          : '${level.xpToNext(total)} XP to ${next.label}',
+                          ? TextSpan(
+                              children: [
+                                const TextSpan(
+                                  text: 'Max level reached — legend! ',
+                                ),
+                                iconSpan(
+                                  AppGlyph.trophy.icon,
+                                  color: AppGlyph.trophy.color,
+                                  size: 14,
+                                ),
+                              ],
+                            )
+                          : TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${level.xpToNext(total)} XP to ',
+                                ),
+                                iconSpan(
+                                  next.icon,
+                                  color: next.color,
+                                  size: 14,
+                                ),
+                                TextSpan(text: next.title),
+                              ],
+                            ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.labelSmall?.copyWith(
@@ -144,10 +164,19 @@ void showXpSheet(BuildContext context) {
       final xp = context.watch<XpService>();
       final b = xp.breakdown;
       final t = Theme.of(context).textTheme;
-      Widget line(String label, String value, {bool bold = false}) => Padding(
+      Widget line(
+        String label,
+        String value, {
+        bool bold = false,
+        AppGlyph? glyph,
+      }) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
+            if (glyph != null) ...[
+              Icon(glyph.icon, size: 18, color: glyph.color),
+              const SizedBox(width: 10),
+            ],
             Expanded(child: Text(label, style: t.bodyMedium)),
             Text(
               value,
@@ -183,11 +212,15 @@ void showXpSheet(BuildContext context) {
               style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            line('📘 Topics completed', '${b.topics}'),
-            line('🧠 Quiz scores (best per topic)', '${b.quizzes}'),
-            line('🏁 Phases completed', '${b.phases}'),
-            line('🔥 7-day streaks', '${b.streaks}'),
-            line('🎯 Daily challenges', '${b.challenges}'),
+            line('Topics completed', '${b.topics}', glyph: AppGlyph.lesson),
+            line(
+              'Quiz scores (best per topic)',
+              '${b.quizzes}',
+              glyph: AppGlyph.brain,
+            ),
+            line('Phases completed', '${b.phases}', glyph: AppGlyph.finish),
+            line('7-day streaks', '${b.streaks}', glyph: AppGlyph.streak),
+            line('Daily challenges', '${b.challenges}', glyph: AppGlyph.target),
             const Divider(),
             line('Total', '${b.total} XP', bold: true),
             const SizedBox(height: 16),
@@ -217,7 +250,7 @@ void showXpSheet(BuildContext context) {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Text(l.emoji, style: const TextStyle(fontSize: 22)),
+                leading: GlyphBadge(icon: l.icon, color: l.color, size: 34),
                 title: Text(
                   l.title,
                   style: TextStyle(
@@ -279,10 +312,7 @@ Future<void> showLevelUpDialog(BuildContext context, XpLevel level) {
                           ),
                         ],
                       ),
-                      child: Text(
-                        level.emoji,
-                        style: const TextStyle(fontSize: 64),
-                      ),
+                      child: Icon(level.icon, size: 68, color: Colors.white),
                     ),
                   ),
                 ),
@@ -310,7 +340,7 @@ Future<void> showLevelUpDialog(BuildContext context, XpLevel level) {
                   delay: const Duration(milliseconds: 550),
                   child: ElevatedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Awesome! 🎉'),
+                    child: IconText(AppGlyph.celebrate.icon, 'Awesome!'),
                   ),
                 ),
               ],
@@ -356,9 +386,10 @@ class DailyChallengeCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(
-                    challenge.type.emoji,
-                    style: const TextStyle(fontSize: 26),
+                  GlyphBadge(
+                    icon: challenge.type.icon,
+                    color: challenge.type.color,
+                    size: 40,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -419,10 +450,22 @@ class DailyChallengeCard extends StatelessWidget {
               ChallengeHistoryStrip(days: service.lastSevenDays, compact: true),
               if (service.streak > 0) ...[
                 const SizedBox(height: 6),
-                Text(
-                  'Challenge streak: ${service.streak} 🔥 '
-                  '(${DailyChallengeService.streakBonusEvery - service.streak % DailyChallengeService.streakBonusEvery} '
-                  'to the +${DailyChallengeService.streakBonusXp} XP bonus)',
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'Challenge streak: ${service.streak} '),
+                      iconSpan(
+                        AppGlyph.streak.icon,
+                        color: AppGlyph.streak.color,
+                        size: 13,
+                      ),
+                      TextSpan(
+                        text:
+                            ' (${DailyChallengeService.streakBonusEvery - service.streak % DailyChallengeService.streakBonusEvery} '
+                            'to the +${DailyChallengeService.streakBonusXp} XP bonus)',
+                      ),
+                    ],
+                  ),
                   style: t.labelSmall?.copyWith(color: AppTheme.textMuted),
                 ),
               ],
@@ -471,7 +514,7 @@ class RevisionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text('📚', style: TextStyle(fontSize: 22)),
+              GlyphBadge.of(AppGlyph.revision, size: 32),
               const SizedBox(width: 8),
               Expanded(
                 child: Row(
@@ -496,8 +539,9 @@ class RevisionCard extends StatelessWidget {
                 ),
               ),
               if (service.revisionStreak > 0)
-                Text(
-                  '🔁 ${service.revisionStreak}d',
+                IconText(
+                  AppGlyph.repeat.icon,
+                  '${service.revisionStreak}d',
                   style: t.labelMedium?.copyWith(color: AppTheme.accent),
                 ),
               if (service.hasBadge) ...[
@@ -530,7 +574,7 @@ class RevisionCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(0, 6, 0, 6),
               child: Text(
                 next == null
-                    ? 'All caught up — ${service.masteredCount} topic(s) mastered ✨'
+                    ? 'All caught up — ${service.masteredCount} topic(s) mastered'
                     : 'All caught up! Next revision: ${_dayLabel(next)}.',
                 style: t.bodySmall?.copyWith(color: AppTheme.textSecondary),
               ),

@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../domain/models/difficulty.dart';
 import '../../services/progress_service.dart';
 import '../../services/user_prefs_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/pypath_logo.dart';
 
 /// Everything shown on the progress card (built from the services).
@@ -58,7 +59,7 @@ class ProgressCardData {
           .topQuizScores(3)
           .map((e) => MapEntry(e.key.title, e.value))
           .toList(),
-      goal: goal == null ? null : '${goal.emoji} ${goal.label}',
+      goal: goal?.label,
     );
   }
 }
@@ -182,16 +183,27 @@ class ProgressCard extends StatelessWidget {
     const white = Colors.white;
     final dim = Colors.white.withValues(alpha: 0.75);
 
-    Widget stat(String value, String label) => Expanded(
+    Widget stat(String value, String label, {AppGlyph? glyph}) => Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: t.titleLarge?.copyWith(
-              color: white,
-              fontWeight: FontWeight.w700,
+          if (glyph != null)
+            IconText(
+              glyph.icon,
+              value,
+              iconColor: glyph.color,
+              style: t.titleLarge?.copyWith(
+                color: white,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else
+            Text(
+              value,
+              style: t.titleLarge?.copyWith(
+                color: white,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
           Text(label, style: t.labelSmall?.copyWith(color: dim)),
         ],
       ),
@@ -254,7 +266,8 @@ class ProgressCard extends StatelessWidget {
             ),
           ),
           if (data.goal != null)
-            Text(
+            IconText.of(
+              AppGlyph.target,
               'Goal: ${data.goal}',
               style: t.bodySmall?.copyWith(color: dim),
             ),
@@ -273,10 +286,20 @@ class ProgressCard extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    'Phase ${data.phaseId}: ${data.phaseTitle}\n'
-                    '${data.difficulty.emoji} ${data.difficulty.label}',
-                    style: t.bodySmall?.copyWith(color: dim, height: 1.4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Phase ${data.phaseId}: ${data.phaseTitle}',
+                        style: t.bodySmall?.copyWith(color: dim, height: 1.4),
+                      ),
+                      IconText(
+                        data.difficulty.icon,
+                        data.difficulty.label,
+                        iconColor: data.difficulty.color,
+                        style: t.bodySmall?.copyWith(color: dim, height: 1.4),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -296,8 +319,12 @@ class ProgressCard extends StatelessWidget {
           Row(
             children: [
               stat('${data.topicsDone}/${data.totalTopics}', 'Topics'),
-              stat('🔥 ${data.streak}', 'Day streak'),
-              stat('🏆 ${data.bestStreak}', 'Best streak'),
+              stat('${data.streak}', 'Day streak', glyph: AppGlyph.streak),
+              stat(
+                '${data.bestStreak}',
+                'Best streak',
+                glyph: AppGlyph.trophy,
+              ),
             ],
           ),
           if (data.bestScores.isNotEmpty) ...[

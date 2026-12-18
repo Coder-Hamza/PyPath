@@ -21,10 +21,8 @@ class AppInfo {
 /// `true` while developing against `uvicorn main:app --reload` on this PC.
 const bool useLocalBackend = false;
 
-/// Your deployed backend (Hugging Face Space). Replace YOUR_HF_USERNAME after
-/// deploying: `https://<username>-<space-name>.hf.space/chat`
-const String productionBackendUrl =
-    'https://YOUR_HF_USERNAME-pypath-backend.hf.space/chat';
+/// Your deployed backend (Vercel project `pypath-backend`).
+const String productionBackendUrl = 'https://pypath-backend.vercel.app/chat';
 
 /// The PC's localhost as seen from the Android emulator.
 /// (For Chrome/desktop use 'http://localhost:8000/chat'; for a real phone use

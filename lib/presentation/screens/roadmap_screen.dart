@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../domain/models/difficulty.dart';
 import '../../domain/models/phase_model.dart';
 import '../../services/progress_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/difficulty_badge.dart';
 import 'phase_detail_screen.dart';
 
@@ -79,7 +80,7 @@ class _RoadmapScreenState extends State<RoadmapScreen>
         ..showSnackBar(
           SnackBar(
             content: Text(
-              '🔒 Finish Phase ${phase.id - 1} to unlock "${phase.title}"',
+              'Finish Phase ${phase.id - 1} to unlock "${phase.title}"',
             ),
           ),
         );
@@ -182,10 +183,12 @@ class _RoadmapScreenState extends State<RoadmapScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  allDone ? '🏆' : '🏁',
-                  style: const TextStyle(fontSize: 40),
+                GlyphBadge.of(
+                  allDone ? AppGlyph.trophy : AppGlyph.finish,
+                  size: 56,
+                  circle: true,
                 ),
+                const SizedBox(height: 8),
                 Text(
                   allDone
                       ? 'You made it — AI Engineer!'
@@ -243,9 +246,28 @@ class _RoadmapHeader extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '🚀 Zero  →  🤖 AI Engineer',
-              style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconText.of(
+                  AppGlyph.rocket,
+                  'Zero',
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                IconText.of(
+                  AppGlyph.robot,
+                  'AI Engineer',
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Row(
@@ -280,8 +302,10 @@ class _YouAreHere extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        '📍 You are here',
+      child: IconText(
+        Icons.place_rounded,
+        'You are here',
+        iconSize: 14,
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
       ),
@@ -386,10 +410,11 @@ class _PhaseInfoCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final left = minutesLeft(phase);
     final time = phase.isCompleted
-        ? '✓ Done'
+        ? 'Done'
         : left == totalMinutes(phase)
-        ? '⏱ ~${formatMinutes(left)}'
-        : '⏱ ${formatMinutes(left)} left';
+        ? '~${formatMinutes(left)}'
+        : '${formatMinutes(left)} left';
+    final timeGlyph = phase.isCompleted ? AppGlyph.done : AppGlyph.timer;
     return Opacity(
       opacity: phase.isLocked ? 0.6 : 1,
       child: Material(
@@ -467,14 +492,27 @@ class _PhaseInfoCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        time,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: t.labelSmall?.copyWith(
-                          color: AppTheme.textSecondary,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Icon(
+                            timeGlyph.icon,
+                            size: 13,
+                            color: timeGlyph.color,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              time,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                              style: t.labelSmall?.copyWith(
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

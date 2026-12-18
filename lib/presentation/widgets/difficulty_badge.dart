@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/difficulty.dart';
 
-/// 🟢 Beginner / 🟡 Intermediate / 🔴 Advanced pill.
+/// Signal-bars icon + Beginner / Intermediate / Advanced pill.
 class DifficultyBadge extends StatelessWidget {
   final Difficulty difficulty;
 
@@ -33,9 +33,16 @@ class DifficultyBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
-      child: Text(
-        '${difficulty.emoji} ${difficulty.label}',
-        style: compact ? style?.copyWith(fontSize: 10.5) : style,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(difficulty.icon, size: compact ? 11 : 14, color: color),
+          SizedBox(width: compact ? 3 : 4),
+          Text(
+            difficulty.label,
+            style: compact ? style?.copyWith(fontSize: 10.5) : style,
+          ),
+        ],
       ),
     );
   }

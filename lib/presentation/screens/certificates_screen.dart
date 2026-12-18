@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../domain/models/certificate_model.dart';
 import '../../services/certificate_service.dart';
 import '../../services/progress_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/pypath_logo.dart';
 import 'progress_card_screen.dart' show captureBoundaryPng;
 
@@ -76,10 +77,13 @@ class CertificatesScreen extends StatelessWidget {
                   horizontal: 14,
                   vertical: 4,
                 ),
-                leading: Text(
-                  earned ? '🎓' : '🔒',
-                  style: const TextStyle(fontSize: 28),
-                ),
+                leading: earned
+                    ? GlyphBadge.of(AppGlyph.certificate, size: 40)
+                    : GlyphBadge(
+                        icon: Icons.lock_rounded,
+                        color: AppTheme.cardBorder,
+                        size: 40,
+                      ),
                 title: Text(
                   'Phase ${phase.id}: ${phase.title}',
                   maxLines: 2,
@@ -207,16 +211,19 @@ class CertificateCard extends StatelessWidget {
     const white = Colors.white;
     final dim = Colors.white.withValues(alpha: 0.72);
 
-    Widget stat(String value, String label) => Expanded(
+    Widget stat(String value, String label, {IconData? icon}) => Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: t.titleLarge?.copyWith(
-              color: gold,
-              fontWeight: FontWeight.w800,
+          if (icon != null)
+            Icon(icon, color: gold, size: 28)
+          else
+            Text(
+              value,
+              style: t.titleLarge?.copyWith(
+                color: gold,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -261,8 +268,6 @@ class CertificateCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Text('🐍', style: TextStyle(fontSize: 22)),
               ],
             ),
             const SizedBox(height: 14),
@@ -314,7 +319,11 @@ class CertificateCard extends StatelessWidget {
               children: [
                 stat('${c.topicsMastered}', 'Topics\nmastered'),
                 stat('${c.bestScore}%', 'Best quiz\nscore'),
-                stat('🎓', 'Phase\ncomplete'),
+                stat(
+                  '',
+                  'Phase\ncomplete',
+                  icon: Icons.workspace_premium_rounded,
+                ),
               ],
             ),
             const SizedBox(height: 18),

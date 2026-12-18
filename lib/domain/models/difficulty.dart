@@ -16,6 +16,13 @@ enum Difficulty {
   final Color color;
   const Difficulty(this.label, this.emoji, this.color);
 
+  /// Sprout → rising → diamond.
+  IconData get icon => switch (this) {
+    Difficulty.beginner => Icons.spa_rounded,
+    Difficulty.intermediate => Icons.trending_up_rounded,
+    Difficulty.advanced => Icons.diamond_rounded,
+  };
+
   static Difficulty forPhase(int phaseId) {
     if (phaseId <= 2) return Difficulty.beginner;
     if (phaseId <= 5) return Difficulty.intermediate;

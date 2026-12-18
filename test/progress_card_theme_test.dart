@@ -69,7 +69,7 @@ void main() {
         streak: 9,
         bestStreak: 12,
         bestScores: [MapEntry('Lists', 100), MapEntry('JOINs Explained', 75)],
-        goal: '💼 Get a Job',
+        goal: 'Get a Job',
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -119,10 +119,10 @@ void main() {
 
       await prefs.setThemeVariant(AppThemeVariant.amoled);
       expect(AppTheme.background, const Color(0xFF000000));
-      expect(
-        AppTheme.darkTheme.scaffoldBackgroundColor,
-        const Color(0xFF000000),
-      );
+      // Glass design: screens are transparent over the painted background;
+      // the opaque surface (sheets, dialogs) follows the variant.
+      expect(AppTheme.darkTheme.scaffoldBackgroundColor, Colors.transparent);
+      expect(AppTheme.darkTheme.canvasColor, AppPalette.amoled.surface);
 
       AppTheme.applyVariant(AppThemeVariant.dark);
       final reloaded = UserPrefsService();
@@ -152,12 +152,13 @@ void main() {
           ),
         ),
       );
-      Color bg() => tester.widget<Material>(find.byType(Material).first).color!;
-      expect(bg(), AppPalette.dark.background);
+      Color bg() =>
+          tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.canvasColor;
+      expect(bg(), AppPalette.dark.surface);
 
       await prefs.setThemeVariant(AppThemeVariant.darkBlue);
       await tester.pumpAndSettle();
-      expect(bg(), AppPalette.darkBlue.background);
+      expect(bg(), AppPalette.darkBlue.surface);
     });
 
     test('text size settings', () async {
@@ -179,15 +180,15 @@ void main() {
     test('greeting by time of day and streak message', () {
       expect(
         Greeting.greet(DateTime(2026, 1, 1, 8), 'Sara'),
-        'Good morning, Sara! 👋',
+        'Good morning, Sara!',
       );
       expect(Greeting.partOfDay(DateTime(2026, 1, 1, 13)), 'Good afternoon');
       expect(Greeting.partOfDay(DateTime(2026, 1, 1, 20)), 'Good evening');
       expect(Greeting.partOfDay(DateTime(2026, 1, 1, 2)), 'Good evening');
-      expect(Greeting.streakMessage(0), 'Start your journey today! 🚀');
-      expect(Greeting.streakMessage(3), 'Keep it up! 🔥');
-      expect(Greeting.streakMessage(7), "You're on fire! 🔥🔥");
-      expect(Greeting.streakMessage(30), 'Unstoppable! 🏆');
+      expect(Greeting.streakMessage(0), 'Start your journey today!');
+      expect(Greeting.streakMessage(3), 'Keep it up!');
+      expect(Greeting.streakMessage(7), "You're on fire!");
+      expect(Greeting.streakMessage(30), 'Unstoppable!');
       expect(Greeting.todayLine(15, 30), 'Today: 15/30 min studied');
     });
 

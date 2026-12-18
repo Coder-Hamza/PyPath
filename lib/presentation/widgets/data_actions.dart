@@ -79,7 +79,7 @@ Future<void> backupNow(BuildContext context) async {
     context,
     file == null
         ? 'Local backup is not available on this platform.'
-        : 'Backup saved on this device ✓',
+        : 'Backup saved on this device',
   );
 }
 
@@ -134,7 +134,7 @@ Future<void> restoreBackup(BuildContext context) async {
   if (context.mounted) {
     _snack(
       context,
-      restored ? 'Backup restored ✓' : 'The backup file could not be read.',
+      restored ? 'Backup restored' : 'The backup file could not be read.',
     );
   }
 }

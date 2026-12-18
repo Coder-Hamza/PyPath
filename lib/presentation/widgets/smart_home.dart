@@ -12,10 +12,11 @@ import '../../services/user_prefs_service.dart';
 import '../screens/daily_challenge_screen.dart';
 import '../screens/roadmap_screen.dart' show formatMinutes, minutesLeft;
 import '../screens/topic_screen.dart';
+import 'app_icons.dart';
 import 'difficulty_badge.dart';
 import 'motion.dart';
 
-/// "⚡ Challenge Available!" — shown until today's challenge is done.
+/// Bolt + "Challenge Available!" — shown until today's challenge is done.
 class ChallengeBanner extends StatelessWidget {
   const ChallengeBanner({super.key});
 
@@ -53,10 +54,37 @@ class ChallengeBanner extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      child: const Icon(
+                        Icons.bolt_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        '⚡ Challenge Available!  ${service.today.type.emoji} '
-                        '${service.today.type.label} • +${DailyChallengeService.xpPerChallenge} XP',
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(text: 'Challenge Available!  '),
+                            iconSpan(
+                              service.today.type.icon,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            TextSpan(
+                              text:
+                                  ' ${service.today.type.label} • +${DailyChallengeService.xpPerChallenge} XP',
+                            ),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.labelLarge?.copyWith(
@@ -112,7 +140,11 @@ class StartHereCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Text('🐣', style: TextStyle(fontSize: 30)),
+            const GlyphBadge(
+              icon: Icons.egg_rounded,
+              color: AppColors.success,
+              size: 44,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -249,7 +281,7 @@ class TipOfTheDayCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('💡', style: TextStyle(fontSize: 24)),
+          GlyphBadge.of(AppGlyph.tip, size: 38),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -321,10 +353,12 @@ Future<void> showPhasePreview(
                   '${phase.completedTopics}/${phase.totalTopics} topics • ${phase.progressPercent}%',
                   style: t.labelMedium,
                 ),
-                Text(
+                IconText(
                   phase.isCompleted
-                      ? '✓ Done'
-                      : '⏱ ${formatMinutes(left)} left',
+                      ? Icons.check_circle_rounded
+                      : Icons.timer_rounded,
+                  phase.isCompleted ? 'Done' : '${formatMinutes(left)} left',
+                  iconColor: phase.isCompleted ? AppTheme.success : null,
                   style: t.labelMedium?.copyWith(color: AppTheme.textSecondary),
                 ),
               ],

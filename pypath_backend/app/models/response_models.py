@@ -11,4 +11,5 @@ class HealthResponse(BaseModel):
     status: str
     service: str
     model: str
+    fallback_models: list[str] = []
     key_configured: bool

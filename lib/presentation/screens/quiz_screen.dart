@@ -15,6 +15,7 @@ import '../../services/report_service.dart';
 import '../../services/revision_service.dart';
 import '../../services/user_prefs_service.dart';
 import '../../services/xp_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/celebration_overlay.dart';
 import '../widgets/code_block.dart';
 import '../widgets/motion.dart';
@@ -685,13 +686,20 @@ class _QuizScreenState extends State<QuizScreen>
                   ),
                   Text(
                     '$_correct / ${_questions.length} correct'
-                    '${_hintsUsed > 0 ? '\n$_hintsUsed hint${_hintsUsed == 1 ? '' : 's'} used' : ''}'
-                    '${_challenge ? '\n⚡ Challenge' : ''}',
+                    '${_hintsUsed > 0 ? '\n$_hintsUsed hint${_hintsUsed == 1 ? '' : 's'} used' : ''}',
                     textAlign: TextAlign.center,
                     style: textTheme.bodySmall?.copyWith(
                       color: AppTheme.textSecondary,
                     ),
                   ),
+                  if (_challenge)
+                    IconText.of(
+                      AppGlyph.challenge,
+                      'Challenge',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -700,11 +708,14 @@ class _QuizScreenState extends State<QuizScreen>
         const SizedBox(height: 28),
         FadeInUp(
           duration: const Duration(milliseconds: 500),
-          child: Text(
-            passed ? 'Great job! 🎉' : 'Almost there! 💪',
-            textAlign: TextAlign.center,
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+          child: Center(
+            child: IconText.of(
+              passed ? AppGlyph.celebrate : AppGlyph.strong,
+              passed ? 'Great job!' : 'Almost there!',
+              textAlign: TextAlign.center,
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -758,7 +769,7 @@ class _QuizScreenState extends State<QuizScreen>
                         Text(
                           unlockedTitle != null
                               ? 'Unlocked Phase ${result.unlockedPhaseId}: $unlockedTitle'
-                              : 'You finished the whole PyPath journey! 🚀',
+                              : 'You finished the whole PyPath journey!',
                           style: textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
@@ -799,15 +810,26 @@ class _QuizScreenState extends State<QuizScreen>
                       ),
                     ],
                   ),
-                  child: CountUpText(
-                    _xpGained,
-                    prefix: '⭐ +',
-                    suffix: ' XP',
-                    duration: const Duration(milliseconds: 1200),
-                    style: textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 6),
+                      CountUpText(
+                        _xpGained,
+                        prefix: '+',
+                        suffix: ' XP',
+                        duration: const Duration(milliseconds: 1200),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -823,7 +845,11 @@ class _QuizScreenState extends State<QuizScreen>
               if (_revisionCounted)
                 Chip(
                   key: const ValueKey('quiz-revision-done'),
-                  avatar: const Text('📚'),
+                  avatar: Icon(
+                    AppGlyph.revision.icon,
+                    size: 18,
+                    color: AppGlyph.revision.color,
+                  ),
                   label: Text(_revisionLabel()),
                 ),
             ],
@@ -836,7 +862,10 @@ class _QuizScreenState extends State<QuizScreen>
               context,
               service.phaseIdForTopic(_topic.id),
             ),
-            icon: const Text('🎓'),
+            icon: Icon(
+              AppGlyph.certificate.icon,
+              color: AppGlyph.certificate.color,
+            ),
             label: const Text('View your certificate'),
           ),
         ],
@@ -926,8 +955,9 @@ extension on _QuizScreenState {
         const SizedBox(height: 12),
       ] else ...[
         Center(
-          child: Text(
-            'Perfect — no wrong answers to review ✨',
+          child: IconText.of(
+            AppGlyph.sparkle,
+            'Perfect — no wrong answers to review',
             style: textTheme.bodyMedium?.copyWith(color: AppTheme.success),
           ),
         ),
@@ -1030,8 +1060,9 @@ class _RevisionBadge extends StatelessWidget {
         color: AppTheme.accent.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        '📚 REVISION',
+      child: IconText(
+        Icons.auto_stories_rounded,
+        'REVISION',
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: AppTheme.accent, fontWeight: FontWeight.w700),
       ),
@@ -1052,8 +1083,9 @@ class _ChallengeBadge extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        '⚡ CHALLENGE',
+      child: IconText(
+        Icons.bolt_rounded,
+        'CHALLENGE',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: Colors.white,
           fontWeight: FontWeight.w800,
@@ -1098,7 +1130,7 @@ class _WrongAnswerCard extends StatelessWidget {
             color: AppTheme.error,
             label: 'Your answer',
             text: answer.timedOut
-                ? "⏱ Time's up (no answer)"
+                ? "Time's up (no answer)"
                 : q.options[answer.selected!],
           ),
           const SizedBox(height: 6),
@@ -1431,16 +1463,29 @@ class _SummaryStats extends StatelessWidget {
     final compare = diff == null
         ? 'First attempt'
         : diff > 0
-        ? '📈 +$diff% vs last ($prev%)'
+        ? '+$diff% vs last ($prev%)'
         : diff < 0
-        ? '📉 $diff% vs last ($prev%)'
-        : '➖ Same as last ($prev%)';
+        ? '$diff% vs last ($prev%)'
+        : 'Same as last ($prev%)';
+    final compareIcon = diff == null
+        ? Icons.flag_rounded
+        : diff > 0
+        ? AppGlyph.up.icon
+        : diff < 0
+        ? AppGlyph.down.icon
+        : AppGlyph.same.icon;
     final compareColor = diff == null || diff == 0
         ? AppTheme.textSecondary
         : diff > 0
         ? AppTheme.success
         : AppTheme.warning;
-    Widget tile(String label, String value, Color color, Key key) => Expanded(
+    Widget tile(
+      String label,
+      IconData icon,
+      String value,
+      Color color,
+      Key key,
+    ) => Expanded(
       child: Container(
         key: key,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
@@ -1456,7 +1501,8 @@ class _SummaryStats extends StatelessWidget {
               style: t.labelSmall?.copyWith(color: AppTheme.textMuted),
             ),
             const SizedBox(height: 2),
-            Text(
+            IconText(
+              icon,
               value,
               textAlign: TextAlign.center,
               style: t.labelLarge?.copyWith(
@@ -1472,13 +1518,15 @@ class _SummaryStats extends StatelessWidget {
       children: [
         tile(
           'Time taken',
-          '⏱ $time',
+          Icons.timer_rounded,
+          time,
           AppTheme.accent,
           const ValueKey('quiz-time'),
         ),
         const SizedBox(width: 10),
         tile(
           'Last attempt',
+          compareIcon,
           compare,
           compareColor,
           const ValueKey('quiz-compare'),

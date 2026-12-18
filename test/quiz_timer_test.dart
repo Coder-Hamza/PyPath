@@ -133,7 +133,7 @@ void main() {
     );
     final expectedOrder = List.of(topic.quiz)..shuffle(Random(7));
     expect(find.text(expectedOrder.first.question), findsOneWidget);
-    expect(find.text('⚡ CHALLENGE'), findsOneWidget);
+    expect(find.text('CHALLENGE'), findsOneWidget);
     expect(find.text('Show hint'), findsNothing);
     expect(find.byKey(const ValueKey('quiz-timer-bar')), findsOneWidget);
     await disposeQuiz(tester);

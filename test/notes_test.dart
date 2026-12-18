@@ -83,7 +83,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
       expect(notes.noteText('p2_t1'), 'class Dog:');
-      expect(find.text('Saved ✓'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
     });
 
     testWidgets('pending text is saved when leaving the screen', (

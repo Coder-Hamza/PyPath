@@ -39,6 +39,19 @@ python -m pytest                # tests (Gemini is mocked)
 The `Dockerfile` serves on port 7860, the port Spaces expects (`app_port`
 above).
 
+## Deploy on Vercel
+
+`vercel.json` builds `main.py` with `@vercel/python` and sends every path to it.
+
+1. Import the repo at vercel.com/new and set **Root Directory** to
+   `pypath_backend`. Or run `vercel` inside this folder.
+2. Add the environment variable `GEMINI_API_KEY` under Settings →
+   Environment Variables, then redeploy.
+3. Open `https://<project>.vercel.app/health`, then use
+   `https://<project>.vercel.app/chat` as the app's `productionBackendUrl`.
+
+`.vercelignore` keeps `.env` and `.venv/` from being uploaded.
+
 ## Endpoints
 
 | Method | Path | Returns |

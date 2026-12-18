@@ -1,0 +1,10 @@
+# Never upload the API key: set GEMINI_API_KEY in Vercel → Settings → Environment Variables.
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+.env.local
+.env*.local

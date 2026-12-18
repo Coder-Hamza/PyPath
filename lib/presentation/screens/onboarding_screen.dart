@@ -2,12 +2,13 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/progress_service.dart';
 import '../../services/user_prefs_service.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/onboarding_art.dart';
 import 'home_screen.dart';
+import '../widgets/glass.dart';
 
 /// 3-step first-run flow: welcome → how it works → your profile.
 class OnboardingScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       PageRouteBuilder(
         settings: const RouteSettings(name: HomeScreen.routeName),
         transitionDuration: const Duration(milliseconds: 600),
-        pageBuilder: (_, _, _) => const HomeScreen(),
+        pageBuilder: (_, _, _) => const GlassBackground(child: HomeScreen()),
         transitionsBuilder: (_, a, _, child) =>
             FadeTransition(opacity: a, child: child),
       ),
@@ -82,7 +83,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           gradient: RadialGradient(
             center: Alignment(0, -0.5),
             radius: 1.2,
-            colors: [AppColors.splashGlow, AppTheme.background],
+            colors: [
+              AppTheme.accent.withValues(alpha: 0.10),
+              Colors.transparent,
+            ],
           ),
         ),
         child: Stack(
@@ -159,9 +163,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   onPressed: isLast
                                       ? (canFinish && !_saving ? _finish : null)
                                       : () => _goTo(_page + 1),
-                                  child: Text(
-                                    isLast ? "Let's Start! 🚀" : 'Next',
-                                  ),
+                                  child: isLast
+                                      ? const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text("Let's Start!"),
+                                            SizedBox(width: 8),
+                                            Icon(
+                                              Icons.rocket_launch_rounded,
+                                              size: 18,
+                                            ),
+                                          ],
+                                        )
+                                      : const Text('Next'),
                                 ),
                         ),
                         if (isLast && !canFinish) ...[
@@ -267,21 +281,18 @@ class _HowItWorksPage extends StatelessWidget {
 
   static const _steps = [
     (
-      '📖',
       'Learn',
       'Read each concept with real-world analogies and code examples.',
       AppTheme.accent,
       Icons.menu_book_rounded,
     ),
     (
-      '🧠',
       'Quiz',
       'Test your knowledge with quick questions — earn XP for every pass.',
       AppTheme.secondary,
       Icons.quiz_rounded,
     ),
     (
-      '🔓',
       'Unlock',
       'Pass every topic to unlock the next phase and earn a certificate.',
       AppTheme.success,
@@ -324,27 +335,27 @@ class _HowItWorksPage extends StatelessWidget {
                   color: AppTheme.card,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: _steps[i].$4.withValues(alpha: 0.45),
+                    color: _steps[i].$3.withValues(alpha: 0.45),
                   ),
                 ),
                 child: Row(
                   children: [
-                    _MockScreenshot(color: _steps[i].$4, icon: _steps[i].$5),
+                    _MockScreenshot(color: _steps[i].$3, icon: _steps[i].$4),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${i + 1}. ${_steps[i].$2}',
+                            '${i + 1}. ${_steps[i].$1}',
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: _steps[i].$4,
+                              color: _steps[i].$3,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _steps[i].$3,
+                            _steps[i].$2,
                             style: textTheme.bodySmall?.copyWith(
                               color: AppTheme.textSecondary,
                               height: 1.45,
@@ -493,18 +504,21 @@ class _ProfilePage extends StatelessWidget {
                     ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
-                      child: Text(
-                        name.isEmpty
-                            ? '👋'
-                            : name.characters.first.toUpperCase(),
-                        key: ValueKey(
-                          name.isEmpty ? '' : name.characters.first,
-                        ),
-                        style: textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                      child: name.isEmpty
+                          ? Icon(
+                              AppGlyph.wave.icon,
+                              key: const ValueKey(''),
+                              size: 26,
+                              color: AppGlyph.wave.color,
+                            )
+                          : Text(
+                              name.characters.first.toUpperCase(),
+                              key: ValueKey(name.characters.first),
+                              style: textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -550,7 +564,7 @@ class _ProfilePage extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(l.emoji, style: const TextStyle(fontSize: 18)),
+                      Icon(l.icon, size: 20, color: l.color),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -582,9 +596,18 @@ class _ProfilePage extends StatelessWidget {
                         color: AppTheme.accent.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: Text(
-                      '${level!.emoji}  ${level!.welcome}',
-                      style: textTheme.bodySmall?.copyWith(height: 1.5),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(level!.icon, size: 18, color: level!.color),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            level!.welcome,
+                            style: textTheme.bodySmall?.copyWith(height: 1.5),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -630,7 +653,7 @@ class _ProfilePage extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(g.emoji, style: const TextStyle(fontSize: 20)),
+                      GlyphBadge(icon: g.icon, color: g.color, size: 28),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(

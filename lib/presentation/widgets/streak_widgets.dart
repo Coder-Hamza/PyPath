@@ -8,11 +8,12 @@ import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/progress_service.dart';
 import '../../services/user_prefs_service.dart';
+import 'app_icons.dart';
 import 'motion.dart';
 
 const _weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-/// 🔥 + streak count pill for the home header. Tap → streak details.
+/// Flame icon + streak count pill for the home header. Tap → streak details.
 class StreakChip extends StatelessWidget {
   const StreakChip({super.key});
 
@@ -46,7 +47,11 @@ class StreakChip extends StatelessWidget {
                 opacity: active ? 1 : 0.4,
                 child: active
                     ? const AnimatedFlame(size: 14)
-                    : const Text('🔥', style: TextStyle(fontSize: 14)),
+                    : Icon(
+                        AppGlyph.streak.icon,
+                        size: 16,
+                        color: AppTheme.textMuted,
+                      ),
               ),
               const SizedBox(width: 4),
               Text(
@@ -64,7 +69,7 @@ class StreakChip extends StatelessWidget {
   }
 }
 
-/// "🔥 Week Warrior!" / "🔥 Month Master!" badge (nothing below 7 days).
+/// Flame + "Week Warrior!" / "Month Master!" badge (nothing below 7 days).
 class StreakBadge extends StatelessWidget {
   final EdgeInsets padding;
   const StreakBadge({super.key, this.padding = EdgeInsets.zero});
@@ -92,8 +97,11 @@ class StreakBadge extends StatelessWidget {
             ),
           ],
         ),
-        child: Text(
-          '🔥 $badge',
+        child: IconText(
+          AppGlyph.streak.icon,
+          badge,
+          color: Colors.white,
+          iconSize: 16,
           style: Theme.of(context).textTheme.labelLarge
               ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
@@ -142,13 +150,19 @@ class WeeklyProgressChart extends StatelessWidget {
                   return SideTitleWidget(
                     axisSide: meta.axisSide,
                     space: 6,
-                    child: Text(
-                      d.frozen ? '❄' : _weekdayLetters[d.day.weekday - 1],
-                      style: labelStyle?.copyWith(
-                        color: isToday ? AppTheme.accent : null,
-                        fontWeight: isToday ? FontWeight.w700 : null,
-                      ),
-                    ),
+                    child: d.frozen
+                        ? Icon(
+                            AppGlyph.freeze.icon,
+                            size: 14,
+                            color: AppGlyph.freeze.color,
+                          )
+                        : Text(
+                            _weekdayLetters[d.day.weekday - 1],
+                            style: labelStyle?.copyWith(
+                              color: isToday ? AppTheme.accent : null,
+                              fontWeight: isToday ? FontWeight.w700 : null,
+                            ),
+                          ),
                   );
                 },
               ),
@@ -179,7 +193,7 @@ class WeeklyProgressChart extends StatelessWidget {
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final d = days[group.x];
                 final text = d.frozen
-                    ? 'Streak freeze ❄'
+                    ? 'Streak freeze'
                     : '${d.minutes} min${d.studied && d.minutes == 0 ? ' (<1)' : ''}';
                 return BarTooltipItem(
                   text,
@@ -273,14 +287,19 @@ class WeeklyProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            today >= goal
-                ? 'Daily goal reached today 🎉 ($today/$goal min)'
-                : 'Today: $today/$goal min of your daily goal',
-            style: textTheme.bodySmall?.copyWith(
-              color: today >= goal ? AppTheme.success : AppTheme.textSecondary,
-            ),
-          ),
+          today >= goal
+              ? IconText(
+                  AppGlyph.celebrate.icon,
+                  'Daily goal reached today ($today/$goal min)',
+                  iconColor: AppGlyph.celebrate.color,
+                  style: textTheme.bodySmall?.copyWith(color: AppTheme.success),
+                )
+              : Text(
+                  'Today: $today/$goal min of your daily goal',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
           const SizedBox(height: 12),
           const WeeklyProgressChart(),
         ],
@@ -317,7 +336,7 @@ class _StreakDetails extends StatelessWidget {
     final info = p.streakInfo;
     final textTheme = Theme.of(context).textTheme;
 
-    Widget stat(String emoji, String value, String label) => Expanded(
+    Widget stat(AppGlyph glyph, String value, String label) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
@@ -326,7 +345,7 @@ class _StreakDetails extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 22)),
+            GlyphBadge.of(glyph, size: 34, circle: true),
             const SizedBox(height: 4),
             Text(
               value,
@@ -362,23 +381,31 @@ class _StreakDetails extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          p.studiedToday
-              ? 'You studied today — streak safe ✓'
-              : info.current > 0
-              ? 'Open any lesson today to keep your streak alive!'
-              : 'Open a lesson to start a new streak.',
-          style: textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
-        ),
+        p.studiedToday
+            ? IconText.of(
+                AppGlyph.done,
+                'You studied today — streak safe',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+              )
+            : Text(
+                info.current > 0
+                    ? 'Open any lesson today to keep your streak alive!'
+                    : 'Open a lesson to start a new streak.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+              ),
         const SizedBox(height: 16),
         Row(
           children: [
-            stat('🔥', '${info.current}', 'Current'),
+            stat(AppGlyph.streak, '${info.current}', 'Current'),
             const SizedBox(width: 10),
-            stat('🏆', '${p.bestStreak}', 'Best'),
+            stat(AppGlyph.trophy, '${p.bestStreak}', 'Best'),
             const SizedBox(width: 10),
             stat(
-              info.freezeAvailable ? '❄️' : '🧊',
+              info.freezeAvailable ? AppGlyph.freeze : AppGlyph.freezeUsed,
               info.freezeAvailable ? '1 left' : 'Used',
               'Freeze',
             ),
@@ -392,11 +419,24 @@ class _StreakDetails extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppTheme.accent.withValues(alpha: 0.3)),
           ),
-          child: Text(
-            '❄️ Streak freeze: miss a single day and your streak survives. '
-            'You get 1 freeze per week (Mon–Sun); missing 2 days in a row '
-            'resets the streak.',
-            style: textTheme.bodySmall?.copyWith(height: 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                AppGlyph.freeze.icon,
+                size: 18,
+                color: AppGlyph.freeze.color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Streak freeze: miss a single day and your streak survives. '
+                  'You get 1 freeze per week (Mon–Sun); missing 2 days in a row '
+                  'resets the streak.',
+                  style: textTheme.bodySmall?.copyWith(height: 1.5),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 18),
